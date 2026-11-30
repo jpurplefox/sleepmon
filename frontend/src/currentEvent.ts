@@ -11,15 +11,18 @@ export interface PresetEvent {
   effects: Omit<EventEffect, "id">[];
 }
 
-// Running: Dream Shard Week Vol. 3 (Nov 23 – Nov 30). Every helper's main skill is 1.25× as
-// likely to trigger. Not modeled: the ×1.5 Dream Shards from sleep research and from main skills
-// (shards are not part of the production estimate) and the Mini Candy Boost. Good Sleep Day #41
-// (Nov 23 – 26) doesn't touch production; set this to `null` when the event ends.
+// Scheduled: Super Skill Week Part 4 (Dec 7 – Dec 14). Skills specialists' main skills are 1.5×
+// as likely to trigger and trigger 3 levels higher. Not modeled: the Mini Candy Boost. New Moon
+// Day #20 (Dec 8 – 11) doesn't touch production. Replace it with the next production-affecting
+// event once this one ends.
 export const CURRENT_EVENT: PresetEvent | null = {
-  name: "Dream Shard Week Vol. 3",
-  start: new Date(2026, 10, 23, 4, 0),
-  end: new Date(2026, 10, 30, 4, 0),
-  effects: [{ kind: "skill_trigger", value: 1.25, scope: { kind: "team" } }],
+  name: "Super Skill Week Part 4",
+  start: new Date(2026, 11, 7, 4, 0),
+  end: new Date(2026, 11, 14, 4, 0),
+  effects: [
+    { kind: "skill_trigger", value: 1.5, scope: { kind: "specialty", specialty: "Skills" } },
+    { kind: "skill_level", value: 3, scope: { kind: "specialty", specialty: "Skills" } },
+  ],
 };
 
 /** The preset's effects if it is running at `now`; otherwise none. */
