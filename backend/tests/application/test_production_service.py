@@ -776,7 +776,7 @@ def test_bonus_out_of_range_rejected(
     service, member_ids = service_with_members
     with pytest.raises(ValidationError):
         service.compute_team_production(
-            TeamProductionInput(slots=_slots(*member_ids), meals=[], island_bonus=0.9)
+            TeamProductionInput(slots=_slots(*member_ids), meals=[], island_bonus=0.96)
         )
 
 

@@ -602,9 +602,9 @@ def test_the_default_multiplier_is_neutral() -> None:
 
 
 def test_pot_ladder_has_23_steps_from_21_to_81() -> None:
-    assert len(POT_LADDER) == 23
+    assert len(POT_LADDER) == 25
     assert POT_LADDER[0] == 21
-    assert POT_LADDER[-1] == 81
+    assert POT_LADDER[-1] == 87
 
 
 def test_pot_ladder_low_rungs_match_the_v360_patch_note() -> None:
@@ -624,7 +624,7 @@ def test_pot_ladder_is_strictly_increasing() -> None:
 
 def test_progress_defaults() -> None:
     assert DEFAULT_POT_SIZE == 21
-    assert MAX_AREA_BONUS_PCT == 85
+    assert MAX_AREA_BONUS_PCT == 95
 
 
 def test_previous_stage_is_the_stage_it_evolves_from() -> None:

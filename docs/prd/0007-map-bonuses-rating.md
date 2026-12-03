@@ -43,7 +43,7 @@ it helps and which bonus it carries.
 
 ### Area bonus
 
-- An **area bonus** from **0% to 85%**, adjustable, multiplies **all** strength
+- An **area bonus** from **0% to 95%**, adjustable, multiplies **all** strength
   (berries, skills, cooking, fillers).
 - The bonus belongs to the **area**: each map carries its own, saved in [Player
   profile](0011-player-profile.md) and loaded when that map is selected. With **no
@@ -114,7 +114,7 @@ Berry strength ×2.4 is the default.
   its **area bonus** and **rating**.
 - Favorite berries are capped at **three**; on **Greengrass Isle** and both **expert**
   maps the user chooses them, on other maps they are **fixed** by the map.
-- The **area bonus** accepts **0–85%** and multiplies **all** strength; strength
+- The **area bonus** accepts **0–95%** and multiplies **all** strength; strength
   readouts expose **base vs base + bonus**. Switching maps switches to that map's
   own saved bonus.
 - With **no map**, no favorite-berry bonus applies, **no area bonus** applies, and

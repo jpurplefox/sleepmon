@@ -1,10 +1,8 @@
 import type React from "react";
 
 import { useI18n } from "../i18n";
-import { areaBonusOf } from "../progress";
+import { areaBonusOf, MAX_AREA_BONUS_PCT } from "../progress";
 import type { Island, PlayerProgress, ProgressPatch } from "../types";
-
-const MAX_BONUS_PCT = 85;
 
 interface Props {
   /** The in-memory draft being edited (PRD 0011) — nothing here is saved yet. */
@@ -53,7 +51,7 @@ function AreaRow({
       <div
         className="bonus-slider"
         style={
-          { "--ratio": (pct / MAX_BONUS_PCT).toFixed(4) } as React.CSSProperties
+          { "--ratio": (pct / MAX_AREA_BONUS_PCT).toFixed(4) } as React.CSSProperties
         }
       >
         <div className="bonus-slider__row">
@@ -64,7 +62,7 @@ function AreaRow({
               type="range"
               className="bonus-slider__input"
               min={0}
-              max={MAX_BONUS_PCT}
+              max={MAX_AREA_BONUS_PCT}
               step={1}
               value={pct}
               onChange={(e) =>

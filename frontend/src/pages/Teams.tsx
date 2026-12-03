@@ -248,7 +248,7 @@ export function Teams() {
     setRecipeLevelOverride,
   } = useSessionOverrides(progress, selectedIsland);
 
-  // Percentage points in progress; the payload and the cards want a 0–0.85 fraction.
+  // Percentage points in progress; the payload and the cards want a 0–0.95 fraction.
   const islandBonus = areaBonusPct / 100;
 
   // The saved area bonus for the currently selected island, in percentage points.

@@ -49,6 +49,7 @@ from sleepmon.domain.catalog_data import (
     ALL_INGREDIENTS_LEVEL,
     GOOD_CAMP_TICKET_POT_FACTOR,
     ISLAND_EXPERT,
+    MAX_AREA_BONUS_PCT,
     MAX_FAVORITE_BERRIES,
     MAX_RECIPE_LEVEL,
 )
@@ -647,9 +648,10 @@ class DefaultProductionService(ProductionService):
             if abs(total_weight - 1.0) > self._WEIGHT_EPS:
                 raise ValidationError("Los pesos de un slot deben sumar 1.")
 
-        if not 0.0 <= data.island_bonus <= 0.85:
+        max_bonus = MAX_AREA_BONUS_PCT / 100
+        if not 0.0 <= data.island_bonus <= max_bonus:
             raise ValidationError(
-                f"El bonus de isla debe estar entre 0 y 0.85; llegó {data.island_bonus}."
+                f"El bonus de isla debe estar entre 0 y {max_bonus}; llegó {data.island_bonus}."
             )
         validate_pot_size(data.pot_size)
         map_bonuses = _map_bonuses(

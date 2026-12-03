@@ -14,7 +14,7 @@ import type { PlayerProgress } from "./types";
 export interface SessionOverrides {
   /** Override ?? saved ?? default. */
   potSize: number;
-  /** Override ?? saved ?? default, for the currently selected island. In percentage points (0-85). */
+  /** Override ?? saved ?? default, for the currently selected island. In percentage points (0-95). */
   areaBonusPct: number;
   /** Override ?? saved ?? default for one recipe's level. */
   recipeLevelFor: (name: string) => number;
