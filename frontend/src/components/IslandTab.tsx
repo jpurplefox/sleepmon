@@ -3,6 +3,7 @@ import { berryIcon } from "../berries";
 import { useI18n } from "../i18n";
 import type { Catalog, Island, WeeklyBonus } from "../types";
 import { pickedFavorites, slotOne, toggleFavoriteSlot } from "../favoriteSlots";
+import { MAX_AREA_BONUS_PCT } from "../progress";
 import { BerryCount } from "./BerryCount";
 import { IconChevronDown } from "./icons";
 import { UnsavedMark } from "./UnsavedMark";
@@ -16,7 +17,7 @@ interface Props {
   /** False where a map is always set (Comparison): no "No map" option. */
   allowNone?: boolean;
   // The area bonus row shows only with `onIslandBonus` (Comparison has none: it moves no delta).
-  islandBonus?: number; // fracción 0.0–0.85
+  islandBonus?: number; // fraction 0.0–0.95
   bonusDisabled?: boolean;
   /** True when the shown area bonus differs from what is saved in Player progress. */
   bonusUnsaved?: boolean;
@@ -64,7 +65,7 @@ export function IslandTab({
   const island = islands.find((i) => i.name === selectedIsland) ?? null;
   const allBerries = allBerriesFromCatalog(catalog);
 
-  // Bonus en porcentaje para el input (0–85).
+  // Bonus as a percentage for the input (0–95).
   const bonusPct = Math.round(islandBonus * 100);
 
   // Estado del dropdown custom de isla
@@ -123,7 +124,7 @@ export function IslandTab({
   };
 
   const handleBonusChange = (pct: number) => {
-    const clamped = Math.max(0, Math.min(85, pct));
+    const clamped = Math.max(0, Math.min(MAX_AREA_BONUS_PCT, pct));
     onIslandBonus?.(clamped / 100);
   };
 
@@ -344,7 +345,7 @@ export function IslandTab({
           {/* The slider and its mark as one group, so the mark lands against the
               slider's own left edge when it wraps — not the row's, under the label. */}
           <div className="bonus-control">
-            <div className="bonus-slider" style={{ "--ratio": (bonusPct / 85).toFixed(4) } as React.CSSProperties}>
+            <div className="bonus-slider" style={{ "--ratio": (bonusPct / MAX_AREA_BONUS_PCT).toFixed(4) } as React.CSSProperties}>
               <div className="bonus-slider__row">
                 <div className="bonus-slider__track">
                   <div className="bonus-slider__fill" />
@@ -353,7 +354,7 @@ export function IslandTab({
                     id="area-bonus-range"
                     type="range"
                     className="bonus-slider__input"
-                    min={0} max={85} step={1}
+                    min={0} max={MAX_AREA_BONUS_PCT} step={1}
                     value={bonusPct}
                     disabled={bonusDisabled}
                     onChange={(e) => handleBonusChange(Number(e.target.value))}
@@ -366,7 +367,7 @@ export function IslandTab({
                 </span>
               </div>
               <div className="bonus-slider__marks" aria-hidden="true">
-                <span>0%</span><span>85%</span>
+                <span>0%</span><span>{MAX_AREA_BONUS_PCT}%</span>
               </div>
             </div>
             {/* Beside the slider where the group has room for it, directly under it

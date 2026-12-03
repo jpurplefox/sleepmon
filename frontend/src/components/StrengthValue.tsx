@@ -5,7 +5,7 @@ import { Tooltip } from "./Tooltip";
 interface StrengthValueProps {
   value: number;
   base: number;
-  bonus: number; // fraction 0–0.85
+  bonus: number; // fraction 0–0.95
 }
 
 /**

@@ -7,7 +7,7 @@ import { Tooltip } from "./Tooltip";
 
 interface BerryRowStrengthProps {
   row: TeamBerryRow;
-  bonus: number; // area bonus fraction 0–0.85
+  bonus: number; // area bonus fraction 0–0.95
 }
 
 /**

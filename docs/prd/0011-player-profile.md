@@ -49,8 +49,8 @@ with changes*).
 
 ### Pot size
 
-- The pot does not take arbitrary values: it climbs a **fixed ladder** of 23 steps —
-  **21, 23, 25, 27, 29, 31, 33**, then **+3** all the way to **81**.
+- The pot does not take arbitrary values: it climbs a **fixed ladder** of 25 steps —
+  **21, 23, 25, 27, 29, 31, 33**, then **+3** all the way to **87**.
 - You **pick a step**; a value off the ladder (22, 40) cannot be entered.
 - Untouched, it reads **21**, the game's base pot.
 - Skill expansions and the **Good Camp Ticket** still apply on top of this inside the
@@ -77,7 +77,7 @@ with changes*).
 ### Area bonus per area
 
 - Each of the nine research areas — the seven normal maps plus the two **expert**
-  ones — carries **its own** bonus, from **0% to 85%**.
+  ones — carries **its own** bonus, from **0% to 95%**.
 - Expert areas are separate entries with separate bonuses, matching the game and what
   [Map bonuses & Snorlax rating](0007-map-bonuses-rating.md) already says about expert
   maps carrying their own bonus.
@@ -134,9 +134,9 @@ is what keeps a real change from going unnoticed.
 
 - A **new account** reads: pot **21**, every recipe at level **1**, no favorites, every
   area at **0%**, Night **8:30** with no nap, no minimum target level. This is an ordinary starting state, not an empty state or an error.
-- The pot control offers **exactly** the 23 ladder steps (21, 23, 25, 27, 29, 31, 33,
-  36, …, 81). A value off the ladder cannot be selected.
-- A recipe level outside **1–70** and an area bonus outside **0–85%** are **clamped to
+- The pot control offers **exactly** the 25 ladder steps (21, 23, 25, 27, 29, 31, 33,
+  36, …, 87). A value off the ladder cannot be selected.
+- A recipe level outside **1–70** and an area bonus outside **0–95%** are **clamped to
   the nearest limit**, not rejected with an error.
 - Given saved progress with pot **33** and Cyan Beach at **40%**: opening Team
   Analysis shows pot **33**, and selecting **Cyan Beach** moves the area bonus to

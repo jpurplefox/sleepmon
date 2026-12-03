@@ -173,8 +173,8 @@ def test_catalog_islands_expose_ratings(client: TestClient) -> None:
 def test_catalog_serves_the_pot_ladder(client: TestClient) -> None:
     body = client.get("/catalog").json()
     assert body["pot_ladder"][0] == 21
-    assert body["pot_ladder"][-1] == 81
-    assert len(body["pot_ladder"]) == 23
+    assert body["pot_ladder"][-1] == 87
+    assert len(body["pot_ladder"]) == 25
 
 
 def test_catalog_lists_the_versatile_skills(client: TestClient) -> None:
@@ -966,7 +966,7 @@ def test_production_accepts_island_bonus_and_favorites(client: TestClient) -> No
 def test_production_rejects_bonus_over_max(client: TestClient) -> None:
     res = client.post(
         "/teams/production",
-        json={"slots": _slots_json(_pokemon_json()), "meals": [], "island_bonus": 0.9},
+        json={"slots": _slots_json(_pokemon_json()), "meals": [], "island_bonus": 0.96},
     )
     assert res.status_code in (400, 422)
 

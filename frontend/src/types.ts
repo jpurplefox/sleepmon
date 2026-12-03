@@ -471,7 +471,7 @@ export interface PlayerProgress {
   recipe_levels: Record<string, number>;
   /** Keyed by dish type: "Curry" | "Salad" | "Dessert". */
   favorite_recipes: Record<string, string>;
-  /** Keyed by area name, in percentage points (0–85). */
+  /** Keyed by area name, in percentage points (0–95). */
   area_bonuses: Record<string, number>;
   sleep: SleepSchedule;
   /** Minimum target level for level-up estimates; null = none set. */

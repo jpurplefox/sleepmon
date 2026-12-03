@@ -4,6 +4,7 @@ import { berryIcon } from "../berries";
 import { useI18n } from "../i18n";
 import type { MapSummary } from "../mapSummary";
 import { statIcon } from "../natures";
+import { MAX_AREA_BONUS_PCT } from "../progress";
 import { GENERIC_BERRY_ICON } from "../skillIcons";
 import type { WeeklyBonus } from "../types";
 import { IconChevronDown } from "./icons";
@@ -16,7 +17,6 @@ const WEEKLY_MARK: Record<WeeklyBonus, { icon: string; op: "×" | "+"; n: number
   ingredient: { icon: statIcon("Ingredient Finding"), op: "+", n: 1, labelKey: "teams.weeklyIngredient" },
   skill_trigger: { icon: statIcon("Main Skill Chance"), op: "×", n: 1.25, labelKey: "teams.weeklySkillTrigger" },
 };
-const MAX_AREA_PCT = 85;
 
 interface Props {
   map: MapSummary;
@@ -108,7 +108,7 @@ export function MapField({ map, mapNames, onOpen, allowNone = true, withArea = t
                   ))}
                 </span>
                 {weeklyMark(widestWeekly, true)}
-                {withArea && areaMark(MAX_AREA_PCT, true)}
+                {withArea && areaMark(MAX_AREA_BONUS_PCT, true)}
               </span>
             ))}
           </span>

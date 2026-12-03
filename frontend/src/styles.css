@@ -6644,7 +6644,7 @@ button.prod-card__base-tag--action {
   flex: 0 1 15rem;
 }
 
-/* The 0% / 85% end labels are noise repeated nine times; the live value reads it. */
+/* The 0% / 95% end labels are noise repeated nine times; the live value reads it. */
 .progress-area-row .bonus-slider__marks {
   display: none;
 }
