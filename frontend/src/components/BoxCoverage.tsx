@@ -1,7 +1,7 @@
 import { berryIcon } from "../berries";
 import { useI18n } from "../i18n";
 import { ingredientIcon } from "../ingredients";
-import { mainIngredient } from "../ingredientProduction";
+import { coveredIngredient } from "../ingredientCoverage";
 import { countsAs } from "../role";
 import { SPECIALTIES, matchesSpecialty } from "../specialties";
 import type { Catalog, Member } from "../types";
@@ -39,20 +39,20 @@ export function BoxCoverage({ members, catalog }: Props) {
       .filter((b): b is string => !!b),
   );
 
-  // Ingredient coverage: only the MAIN ingredient (highest combined base + skill) of
-  // Pokémon whose role is Ingredients; a minor secondary one (Dragonite's herb) doesn't count.
-  const coversIngredient = (m: Member): boolean =>
+  // Ingredient coverage: only the MAIN ingredient (highest combined base + skill, a tie
+  // going to the stronger one) of Pokémon whose role is Ingredients; a minor secondary one
+  // (Dragonite's herb) doesn't count. The Slowpoke line also covers Slowpoke Tail.
+  const isIngredientRole = (m: Member): boolean =>
     countsAs(specialtyOf(m), skillOf(m), "Ingredients");
+  const coverOf = (m: Member): string | null =>
+    coveredIngredient(m.production, isIngredientRole(m), catalog.ingredient_strengths);
   const allIngredients = catalog.ingredients;
   const coveredIngredients = new Set(
-    members
-      .filter(coversIngredient)
-      .map((m) => (m.production ? mainIngredient(m.production) : null))
-      .filter((i): i is string => !!i),
+    members.map(coverOf).filter((i): i is string => !!i),
   );
 
   const berryContributors = members.filter(coversBerry).length;
-  const ingredientContributors = members.filter(coversIngredient).length;
+  const ingredientContributors = members.filter((m) => isIngredientRole(m) || coverOf(m)).length;
 
   return (
     <section className="distributions">
