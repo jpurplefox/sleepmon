@@ -255,6 +255,8 @@ class ProductionOut(msgspec.Struct):
     skill_candy: float | None = None
     skill_berry_juice: float | None = None
     skill_energy_drain: float | None = None
+    skill_activation_rolls: float | None = None  # Skillful Help S: skill-only rolls/day
+    teammate_skill_activations: float | None = None  # its activation bonuses/day (team)
     main_ingredient_at_60: str | None = None
     meal_coverage: MealCoverageOut | None = None
     teammate_berries: list[BerryYieldOut] | None = None

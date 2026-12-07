@@ -33,6 +33,7 @@ from sleepmon.domain.value_objects import (
     Specialty,
     SubSkill,
     SubSkillTier,
+    Type,
 )
 
 I = Ingredient  # noqa: E741 — compact alias for the ingredient pool
@@ -49,7 +50,7 @@ _PREFIX_SPECIES = tuple(sp for sp in SEED_SPECIES if not sp.pool_slots)
 def test_closed_sets_have_expected_sizes() -> None:
     assert len(Nature) == 25
     assert len(SubSkill) == 17
-    assert len(Ingredient) == 19
+    assert len(Ingredient) == 20
 
 
 def test_every_nature_has_an_effect() -> None:
@@ -177,7 +178,7 @@ def test_species_names_are_unique() -> None:
 
 def test_catalog_covers_the_full_helper_roster() -> None:
     # Full game dataset (nitoyon cross-checked with nerolis-lab).
-    assert len(SEED_SPECIES) == 251
+    assert len(SEED_SPECIES) == 255
     assert {sp.specialty for sp in SEED_SPECIES} == set(Specialty)
     assert {sp.sleep_type for sp in SEED_SPECIES} == set(SleepType)
 
@@ -200,6 +201,74 @@ def test_misdreavus_line_has_its_real_data() -> None:
     assert mismagius.help_frequency_seconds == 2400
     assert mismagius.base_inventory == 17
     assert previous_stage_of("Mismagius") == "Misdreavus"
+
+
+def test_cottonee_line_has_its_real_data() -> None:
+    # Bountiful Banquet Week Vol. 1 arrivals (RaenonX Pokédex data).
+    cottonee = _by_name("Cottonee")
+    assert cottonee.dex == 546
+    assert cottonee.specialty is Specialty.INGREDIENTS
+    assert cottonee.berry is Berry.PECHA
+    assert cottonee.sleep_type is SleepType.SNOOZING
+    assert cottonee.main_skill == "Charge Energy S"
+    assert cottonee.ingredients == (
+        Ingredient.SNACKABLE_NUTS,
+        Ingredient.GLOSSY_AVOCADO,
+        Ingredient.SNOOZY_TOMATO,
+    )
+    assert cottonee.help_frequency_seconds == 4600
+    assert cottonee.ingredient_percentage == 20
+    assert cottonee.skill_percentage == 3.5
+    assert cottonee.ingredient_amounts == ((2,), (5, 3), (7, 5, 7))
+    assert cottonee.carry_limit == 10
+    whimsicott = _by_name("Whimsicott")
+    assert whimsicott.help_frequency_seconds == 2400
+    assert whimsicott.ingredient_percentage == 19.9
+    assert whimsicott.skill_percentage == 3.8
+    assert whimsicott.base_inventory == 17
+    assert whimsicott.evolution_stage == 1
+    assert previous_stage_of("Whimsicott") == "Cottonee"
+
+
+def test_gengar_has_its_corrected_ingredient_rate() -> None:
+    # RaenonX and nitoyon both settled on 16.6% (the seed had 16.1%).
+    gengar = _by_name("Gengar")
+    assert gengar.ingredient_percentage == 16.6
+    assert gengar.skill_percentage == 2.4
+    assert gengar.help_frequency_seconds == 2200
+
+
+def test_hisuian_growlithe_line_has_its_real_data() -> None:
+    # Super Skill Week Part 4 arrivals (RaenonX master data, Dec 2026).
+    growlithe = _by_name("Growlithe (Hisui)")
+    assert growlithe.dex == 58
+    assert growlithe.specialty is Specialty.SKILLS
+    assert growlithe.berry is Berry.SITRUS
+    assert growlithe.type is Type.ROCK
+    assert growlithe.sleep_type is SleepType.SNOOZING
+    assert growlithe.main_skill == "Skillful Help S"
+    assert growlithe.ingredients == (
+        Ingredient.FIERY_HERB,
+        Ingredient.TASTY_MUSHROOM,
+        Ingredient.WARMING_GINGER,
+    )
+    assert growlithe.help_frequency_seconds == 4400
+    assert growlithe.ingredient_percentage == 14.1
+    assert growlithe.skill_percentage == 4.9
+    assert growlithe.ingredient_amounts == ((1,), (2, 2), (4, 3, 4))
+    assert growlithe.base_inventory == 9
+    assert growlithe.line_evolutions == 1
+    arcanine = _by_name("Arcanine (Hisui)")
+    assert arcanine.dex == 59
+    assert arcanine.berry is Berry.SITRUS
+    assert arcanine.main_skill == "Skillful Help S"
+    assert arcanine.help_frequency_seconds == 2600
+    assert arcanine.ingredient_percentage == 13.9
+    assert arcanine.skill_percentage == 5.1
+    assert arcanine.ingredient_amounts == ((1,), (2, 2), (4, 3, 4))
+    assert arcanine.base_inventory == 17
+    assert arcanine.evolution_stage == 1
+    assert previous_stage_of("Arcanine (Hisui)") == "Growlithe (Hisui)"
 
 
 def test_known_species_have_the_correct_real_data() -> None:
@@ -567,9 +636,9 @@ def test_the_default_multiplier_is_neutral() -> None:
 
 
 def test_pot_ladder_has_23_steps_from_21_to_81() -> None:
-    assert len(POT_LADDER) == 23
+    assert len(POT_LADDER) == 25
     assert POT_LADDER[0] == 21
-    assert POT_LADDER[-1] == 81
+    assert POT_LADDER[-1] == 87
 
 
 def test_pot_ladder_low_rungs_match_the_v360_patch_note() -> None:
@@ -589,7 +658,7 @@ def test_pot_ladder_is_strictly_increasing() -> None:
 
 def test_progress_defaults() -> None:
     assert DEFAULT_POT_SIZE == 21
-    assert MAX_AREA_BONUS_PCT == 85
+    assert MAX_AREA_BONUS_PCT == 95
 
 
 def test_previous_stage_is_the_stage_it_evolves_from() -> None:

@@ -6,6 +6,7 @@ import pytest
 from sleepmon.domain.catalog_data import (
     ALL_INGREDIENTS_LEVEL,
     FREQUENCY_REDUCTION_PER_LEVEL,
+    MAX_ENERGY_BONUS,
     max_ingredient_slots,
 )
 from sleepmon.domain.event_bonus import (
@@ -17,6 +18,7 @@ from sleepmon.domain.event_bonus import (
 from sleepmon.domain.event_bonus import EventEffectKind as K
 from sleepmon.domain.map_bonuses import MapBonuses
 from sleepmon.domain.production import (
+    ActivationBonusGrant,
     BerryYield,
     DailyProduction,
     HelpGrant,
@@ -544,11 +546,11 @@ def test_a_berry_that_is_not_favorite_helps_less_often_on_an_expert_map() -> Non
 
 
 def test_the_speed_effects_compose_with_the_good_camp_ticket() -> None:
-    """PRD: la principal con el ticket ayuda a x0.8 * 0.9 del intervalo base.
+    """PRD: the main favorite with the ticket helps at x0.9 / 1.2 of the base interval.
 
     El esperado se deriva de la fórmula cruda (freq * level_factor * ... / BONUS),
     no de ``base.seconds_per_help`` — ese ya está truncado, y multiplicar un entero
-    ya truncado por 0.8*0.9 y volver a truncar puede diferir en 1s del resultado real
+    ya truncado por 0.9/1.2 y volver a truncar puede diferir en 1s del resultado real
     (que trunca una sola vez, al final, como hace la propia daily_production).
     """
     help_frequency_seconds = 3600
@@ -562,7 +564,7 @@ def test_the_speed_effects_compose_with_the_good_camp_ticket() -> None:
         good_camp_ticket=True,
     )
     level_factor = 1 - FREQUENCY_REDUCTION_PER_LEVEL * (level - 1)
-    expected = math.floor(help_frequency_seconds * level_factor * 0.8 * 0.9 / BONUS)
+    expected = math.floor(help_frequency_seconds * level_factor * 0.9 / 1.2 / BONUS)
     assert both.seconds_per_help == expected
 
 
@@ -714,6 +716,53 @@ def test_helping_speed_subskill_lowers_interval() -> None:
         sub_skills=(SubSkill.HELPING_SPEED_M,),
     )
     assert fast.seconds_per_help < base.seconds_per_help
+
+
+def test_teammates_helping_bonus_speeds_up_like_an_own_one() -> None:
+    sp = _species(help_frequency_seconds=8000)
+    own = daily_production(sp, _INGREDIENTS, level=50, sub_skills=(SubSkill.HELPING_BONUS,))
+    from_team = daily_production(sp, _INGREDIENTS, level=50, team_helping_bonus=1)
+    assert from_team.seconds_per_help == own.seconds_per_help
+
+
+def test_teammates_helping_bonus_stacks_with_an_own_one() -> None:
+    sp = _species(help_frequency_seconds=8000)
+    own = daily_production(sp, _INGREDIENTS, level=50, sub_skills=(SubSkill.HELPING_BONUS,))
+    both = daily_production(
+        sp, _INGREDIENTS, level=50, sub_skills=(SubSkill.HELPING_BONUS,), team_helping_bonus=2
+    )
+    assert both.seconds_per_help == math.floor(
+        8000 * (1 - FREQUENCY_REDUCTION_PER_LEVEL * 49) * (1 - 0.15) / MAX_ENERGY_BONUS
+    )
+    assert both.seconds_per_help < own.seconds_per_help
+
+
+def test_speed_subskills_cap_at_35_percent() -> None:
+    # HS M + HS S + own HB + 2 from the team = 0.36; only 0.35 counts.
+    sp = _species(help_frequency_seconds=8000)
+    capped = daily_production(
+        sp, _INGREDIENTS, level=50,
+        sub_skills=(SubSkill.HELPING_SPEED_M, SubSkill.HELPING_SPEED_S, SubSkill.HELPING_BONUS),
+        team_helping_bonus=2,
+    )
+    beyond = daily_production(
+        sp, _INGREDIENTS, level=50,
+        sub_skills=(SubSkill.HELPING_SPEED_M, SubSkill.HELPING_SPEED_S, SubSkill.HELPING_BONUS),
+        team_helping_bonus=4,
+    )
+    assert capped.seconds_per_help == math.floor(
+        8000 * (1 - FREQUENCY_REDUCTION_PER_LEVEL * 49) * (1 - 0.35) / MAX_ENERGY_BONUS
+    )
+    assert beyond.seconds_per_help == capped.seconds_per_help
+
+
+def test_nature_still_speeds_up_past_the_subskill_cap() -> None:
+    sp = _species(help_frequency_seconds=8000)
+    capped = daily_production(sp, _INGREDIENTS, level=50, team_helping_bonus=5)
+    with_nature = daily_production(
+        sp, _INGREDIENTS, level=50, nature=Nature.ADAMANT, team_helping_bonus=5
+    )
+    assert with_nature.seconds_per_help < capped.seconds_per_help
 
 
 def test_locked_subskill_is_ignored() -> None:
@@ -1204,10 +1253,10 @@ def test_cooking_minus_pot_and_random_energy() -> None:
 
 
 def test_good_camp_ticket_speeds_up_helps() -> None:
-    # El 0.8 se aplica DENTRO del floor (antes de truncar), no sobre el entero ya truncado.
-    # hf=3750: hf/BONUS=1687.5 (no entero), así que:
-    #   inside  = floor(3750 * 0.8 / BONUS) = floor(1350.0) = 1350
-    #   outside = floor(floor(3750 / BONUS) * 0.8) = floor(1687 * 0.8) = floor(1349.6) = 1349
+    # The ÷1.2 applies INSIDE the floor (before truncating), not on the truncated integer.
+    # hf=3750: hf/BONUS=1687.5 (not an integer), so:
+    #   inside  = floor(3750 / 1.2 / BONUS) = floor(1406.25) = 1406
+    #   outside = floor(floor(3750 / BONUS) / 1.2) = floor(1687 / 1.2) = floor(1405.8) = 1405
     # → los dos resultados difieren; solo el modelo correcto (inside) pasa el assert.
     HF = 3750
     without = daily_production(_species(help_frequency_seconds=HF), _INGREDIENTS, level=1)
@@ -1215,8 +1264,8 @@ def test_good_camp_ticket_speeds_up_helps() -> None:
         _species(help_frequency_seconds=HF), _INGREDIENTS, level=1,
         good_camp_ticket=True,
     )
-    expected_inside = math.floor(HF * 0.8 / BONUS)
-    wrong_outside = math.floor(math.floor(HF / BONUS) * 0.8)
+    expected_inside = math.floor(HF / 1.2 / BONUS)
+    wrong_outside = math.floor(math.floor(HF / BONUS) / 1.2)
     assert expected_inside != wrong_outside, "la elección de HF debe distinguir inside/outside"
     assert with_gct.seconds_per_help == expected_inside
     assert with_gct.helps_per_day > without.helps_per_day
@@ -1733,6 +1782,31 @@ def test_help_grant_is_scaled_by_weight() -> None:
     assert prod.help_grant is not None
     half = scale_daily(prod, 0.5).help_grant
     assert half == HelpGrant(pytest.approx(prod.help_grant.per_target * 0.5), 1)
+
+
+def test_skillful_help_grants_helps_and_skill_only_rolls() -> None:
+    species = _species(main_skill="Skillful Help S", specialty=Specialty.SKILLS)
+    prod = daily_production(species, _INGREDIENTS, level=60, skill_level=7)
+    assert prod.help_grant == HelpGrant(pytest.approx(prod.skill_triggers * 7), 1)
+    assert prod.skill_extra_helpful == pytest.approx(prod.skill_triggers * 7)
+    assert prod.activation_bonus == ActivationBonusGrant(pytest.approx(prod.skill_triggers), 6)
+    assert prod.skill_activation_rolls == pytest.approx(prod.skill_triggers * 6)
+
+
+def test_activation_bonus_is_scaled_by_weight() -> None:
+    species = _species(main_skill="Skillful Help S", specialty=Specialty.SKILLS)
+    prod = daily_production(species, _INGREDIENTS, level=60, skill_level=1)
+    half = scale_daily(prod, 0.5)
+    assert half.activation_bonus == ActivationBonusGrant(pytest.approx(prod.skill_triggers / 2), 1)
+    assert half.skill_activation_rolls == pytest.approx(prod.skill_triggers / 2)
+    assert half.skill_rate_per_help == prod.skill_rate_per_help  # intensive
+
+
+def test_skill_rate_per_help_is_the_rate_before_the_pity_proc() -> None:
+    species = _species(main_skill="Skillful Help S", specialty=Specialty.SKILLS)
+    prod = daily_production(species, _INGREDIENTS, level=60)
+    assert prod.skill_rate_per_help == pytest.approx(species.skill_percentage / 100)
+    assert daily_production(_species(), _INGREDIENTS, level=60).activation_bonus is None
 
 
 def test_moonlight_also_shares_energy_with_a_teammate() -> None:

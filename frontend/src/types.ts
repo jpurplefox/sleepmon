@@ -435,6 +435,11 @@ export interface Production {
   skill_berry_juice?: number | null;
   // Bad Dreams: Energy per day each non-Dark teammate loses; null otherwise.
   skill_energy_drain?: number | null;
+  // Skillful Help S: skill-only rolls per day granted to its target; null otherwise.
+  skill_activation_rolls?: number | null;
+  // Skillful Help S: expected main skill activation bonuses per day for the team
+  // (only inside a team; null otherwise).
+  teammate_skill_activations?: number | null;
   // Berry Burst: per-berry yield from teammates (null without a team).
   teammate_berries: BerryYield[] | null;
   // Extra Helpful: ingredients obtained from teammates (null without a team).
@@ -485,7 +490,7 @@ export interface PlayerProgress {
   recipe_levels: Record<string, number>;
   /** Keyed by dish type: "Curry" | "Salad" | "Dessert". */
   favorite_recipes: Record<string, string>;
-  /** Keyed by area name, in percentage points (0–85). */
+  /** Keyed by area name, in percentage points (0–95). */
   area_bonuses: Record<string, number>;
   sleep: SleepSchedule;
   /** Minimum target level for level-up estimates; null = none set. */

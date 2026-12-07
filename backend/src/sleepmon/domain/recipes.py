@@ -169,6 +169,12 @@ SEED_RECIPES: tuple[Recipe, ...] = (
         ((I.GLOSSY_AVOCADO, 22), (I.SOFT_POTATO, 20), (I.MOOMOO_MILK, 41), (I.PURE_OIL, 32)),
         24803,
     ),
+    Recipe(
+        '"Seed Bomb" Naan and Curry',
+        RecipeType.CURRY,
+        ((I.SNACKABLE_NUTS, 15), (I.PLUMP_PUMPKIN, 12), (I.GREENGRASS_CORN, 12)),
+        7950,
+    ),
     # --- Ensaladas ---
     Recipe("Fancy Apple Salad", RecipeType.SALAD, ((I.FANCY_APPLE, 8),), 855),
     Recipe("Bean Ham Salad", RecipeType.SALAD, ((I.BEAN_SAUSAGE, 8),), 978),
@@ -326,6 +332,17 @@ SEED_RECIPES: tuple[Recipe, ...] = (
         ),
         25356,
     ),
+    Recipe(
+        '"Grass Knot" Salad Wrap',
+        RecipeType.SALAD,
+        (
+            (I.SNACKABLE_NUTS, 30),
+            (I.GLOSSY_AVOCADO, 22),
+            (I.WARMING_GINGER, 36),
+            (I.SNOOZY_TOMATO, 33),
+        ),
+        26350,
+    ),
     # --- Postres y bebidas ---
     Recipe("Warm Moomoo Milk", RecipeType.DESSERT, ((I.MOOMOO_MILK, 7),), 814),
     Recipe("Fancy Apple Juice", RecipeType.DESSERT, ((I.FANCY_APPLE, 8),), 855),
@@ -473,5 +490,16 @@ SEED_RECIPES: tuple[Recipe, ...] = (
         RecipeType.DESSERT,
         ((I.GLOSSY_AVOCADO, 18), (I.SNOOZY_TOMATO, 16), (I.MOOMOO_MILK, 14)),
         8165,
+    ),
+    Recipe(
+        "Slowpoke Tail Roll Cake",
+        RecipeType.DESSERT,
+        (
+            (I.SNACKABLE_NUTS, 26),
+            (I.SLOWPOKE_TAIL, 10),
+            (I.GREENGRASS_SOYBEANS, 22),
+            (I.FANCY_EGG, 33),
+        ),
+        19846,
     ),
 )

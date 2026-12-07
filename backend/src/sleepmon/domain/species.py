@@ -443,10 +443,22 @@ SEED_SPECIES: tuple[Species, ...] = (
         4300, 13.8, 5, ((1,), (2, 3), (4, 5, 5)), 8, 0, 1,
     ),
     Species(
+        "Growlithe (Hisui)", 58, Specialty.SKILLS, Berry.SITRUS, SleepType.SNOOZING,
+        "Skillful Help S",
+        (I.FIERY_HERB, I.TASTY_MUSHROOM, I.WARMING_GINGER),
+        4400, 14.1, 4.9, ((1,), (2, 2), (4, 3, 4)), 9, 0, 1,
+    ),
+    Species(
         "Arcanine", 59, Specialty.SKILLS, Berry.LEPPA, SleepType.SNOOZING,
         "Extra Helpful S",
         (I.FIERY_HERB, I.BEAN_SAUSAGE, I.MOOMOO_MILK),
         2500, 13.6, 4.9, ((1,), (2, 3), (4, 5, 5)), 16, 1, 1,
+    ),
+    Species(
+        "Arcanine (Hisui)", 59, Specialty.SKILLS, Berry.SITRUS, SleepType.SNOOZING,
+        "Skillful Help S",
+        (I.FIERY_HERB, I.TASTY_MUSHROOM, I.WARMING_GINGER),
+        2600, 13.9, 5.1, ((1,), (2, 2), (4, 3, 4)), 17, 1, 1,
     ),
     Species(
         "Bellsprout", 69, Specialty.INGREDIENTS, Berry.DURIN, SleepType.DOZING,
@@ -542,7 +554,7 @@ SEED_SPECIES: tuple[Species, ...] = (
         "Gengar", 94, Specialty.INGREDIENTS, Berry.BLUK, SleepType.DOZING,
         "Charge Strength S (Random)",
         (I.FIERY_HERB, I.TASTY_MUSHROOM, I.PURE_OIL),
-        2200, 16.1, 2.4, ((2,), (5, 4), (7, 6, 8)), 18, 2, 2,
+        2200, 16.6, 2.4, ((2,), (5, 4), (7, 6, 8)), 18, 2, 2,
     ),
     Species(
         "Onix", 95, Specialty.BERRIES, Berry.SITRUS, SleepType.SLUMBERING,
@@ -1373,6 +1385,18 @@ SEED_SPECIES: tuple[Species, ...] = (
         2800, 18.8, 4.1, ((1,), (2, 2), (4, 3, 2)), 24, 1, 1,
     ),
     Species(
+        "Cottonee", 546, Specialty.INGREDIENTS, Berry.PECHA, SleepType.SNOOZING,
+        "Charge Energy S",
+        (I.SNACKABLE_NUTS, I.GLOSSY_AVOCADO, I.SNOOZY_TOMATO),
+        4600, 20, 3.5, ((2,), (5, 3), (7, 5, 7)), 10, 0, 1,
+    ),
+    Species(
+        "Whimsicott", 547, Specialty.INGREDIENTS, Berry.PECHA, SleepType.SNOOZING,
+        "Charge Energy S",
+        (I.SNACKABLE_NUTS, I.GLOSSY_AVOCADO, I.SNOOZY_TOMATO),
+        2400, 19.9, 3.8, ((2,), (5, 3), (7, 5, 7)), 17, 1, 1,
+    ),
+    Species(
         "Dwebble", 557, Specialty.SKILLS, Berry.LUM, SleepType.DOZING,
         "Ingredient Draw S",
         (I.GLOSSY_AVOCADO, I.SOFT_POTATO, I.PURE_OIL),
@@ -1759,6 +1783,7 @@ PRE_EVOLUTIONS: Mapping[str, str] = {
     "Golduck": "Psyduck",
     "Primeape": "Mankey",
     "Arcanine": "Growlithe",
+    "Arcanine (Hisui)": "Growlithe (Hisui)",
     "Weepinbell": "Bellsprout",
     "Victreebel": "Weepinbell",
     "Graveler": "Geodude",
@@ -1847,6 +1872,7 @@ PRE_EVOLUTIONS: Mapping[str, str] = {
     "Toxicroak": "Croagunk",
     "Abomasnow": "Snover",
     "Musharna": "Munna",
+    "Whimsicott": "Cottonee",
     "Crustle": "Dwebble",
     "Amoonguss": "Foongus",
     "Braviary": "Rufflet",

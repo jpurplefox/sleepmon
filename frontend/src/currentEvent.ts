@@ -11,17 +11,17 @@ export interface PresetEvent {
   effects: Omit<EventEffect, "id">[];
 }
 
-// Scheduled: Halloween 2026 Double Candy Research (Oct 26 – Nov 2, Greengrass Isle). Its Ghost
-// helper bonuses apply in every event area; the candy and Snorlax berry bonuses don't touch
-// production. Replace it with the next production-affecting event once this one ends.
+// Scheduled: Super Skill Week Part 4 (Dec 7 – Dec 14). Skills specialists' main skills are 1.5×
+// as likely to trigger and trigger 3 levels higher. Not modeled: the Mini Candy Boost. New Moon
+// Day #20 (Dec 8 – 11) doesn't touch production. Replace it with the next production-affecting
+// event once this one ends.
 export const CURRENT_EVENT: PresetEvent | null = {
-  name: "Halloween 2026",
-  start: new Date(2026, 9, 26, 4, 0),
-  end: new Date(2026, 10, 2, 4, 0),
+  name: "Super Skill Week Part 4",
+  start: new Date(2026, 11, 7, 4, 0),
+  end: new Date(2026, 11, 14, 4, 0),
   effects: [
-    { kind: "extra_ingredients", value: 1, scope: { kind: "type", type: "Ghost" } },
-    { kind: "skill_trigger", value: 1.25, scope: { kind: "type", type: "Ghost" } },
-    { kind: "skill_level", value: 3, scope: { kind: "type", type: "Ghost" } },
+    { kind: "skill_trigger", value: 1.5, scope: { kind: "specialty", specialty: "Skills" } },
+    { kind: "skill_level", value: 3, scope: { kind: "specialty", specialty: "Skills" } },
   ],
 };
 

@@ -67,3 +67,17 @@ def test_recipe_level_bonus_is_monotone_non_decreasing() -> None:
         RECIPE_LEVEL_BONUS[i] <= RECIPE_LEVEL_BONUS[i + 1]
         for i in range(len(RECIPE_LEVEL_BONUS) - 1)
     )
+
+
+@pytest.mark.parametrize(
+    ("name", "base_strength"),
+    [
+        ('"Seed Bomb" Naan and Curry', 7950),
+        ('"Grass Knot" Salad Wrap', 26350),
+        ("Slowpoke Tail Roll Cake", 19846),
+    ],
+)
+def test_snackable_nuts_recipes_are_in_the_catalog(name: str, base_strength: int) -> None:
+    recipe = next(r for r in SEED_RECIPES if r.name == name)
+    assert recipe.base_strength == base_strength
+    assert recipe.ingredients[0][0] is I.SNACKABLE_NUTS

@@ -96,12 +96,22 @@ that slot saves over it. Nothing goes back to the Box without that action.
   recipes, fillers, and Extra Tasty.
 - **Grand total** — berries + skills + cooking, shown **daily and weekly (×7)**.
 
+### Helping Bonus
+
+The **Helping Bonus** sub skill speeds up the **whole team**, as in the game: each
+unlocked Helping Bonus on the team shortens **every** member's help interval by
+**5%**, stacking with each other and with Helping Speed. Together these speed sub
+skills shorten the interval by **at most 35%**; nature, ribbon, and the Good Camp
+Ticket still apply on top. The holder counts its own once. A Pokémon in a **split slot** brings its Helping Bonus **scaled by its weight**
+(at 50/50, half a bonus to the other slots), and never to the Pokémon sharing its
+slot, since those two are never on the team together.
+
 ### Good Camp Ticket
 
 A **global toggle** modeling Pokémon Sleep's camp bonus. When on, it applies **three
 effects** to the whole team (not a single member):
 
-- **Helping 20% faster** — the help interval is scaled by **×0.8**, so each Pokémon
+- **Helping 20% faster** — the help interval is divided by **1.2**, so each Pokémon
   helps more often. This **cascades**: more helps/day means more **berries,
   ingredients, and skill triggers**.
 - **+20% inventory** — each Pokémon's carry size is **×1.2**, so it holds more before
@@ -145,8 +155,11 @@ says so where the decision is made, instead of leaving a silent hole in the team
   **refused** with a message naming the species; it is not added, and no slot is left
   blank.
 - The **grand total** is shown both **daily and weekly (×7)**.
+- A member with an **unlocked Helping Bonus** shortens every teammate's help interval
+  by 5% (one locked by level does nothing); in a split slot it counts by its weight
+  and doesn't reach its slot partner. Speed sub skills never add up to more than 35%.
 - Turning on the **Good Camp Ticket** applies all three effects: help interval
-  **×0.8** (more helps/day → more berries, ingredients, skill triggers), inventory
+  **÷1.2** (more helps/day → more berries, ingredients, skill triggers), inventory
   **×1.2**, and pot **+50%** per meal.
 - The roster is **session state**: reloading restores neither the composition nor the
   Pokémon created in it; whatever was saved to the Box, or as a [saved

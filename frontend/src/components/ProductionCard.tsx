@@ -844,6 +844,25 @@ export function ProductionCard({
                 </Tooltip>
               </div>
             )}
+            {d.teammate_skill_activations != null ? (
+              <div className="prod-card__line">
+                <Tooltip content={t("card.activationBonusTitle")} className="tooltip--inline">
+                  <IconSparkle className="prod-card__icon--sparkle" /> +{fmt(d.teammate_skill_activations)}{" "}
+                  <Delta value={d.teammate_skill_activations} base={base?.teammate_skill_activations ?? null} />
+                  <span className="muted"> {t("card.activationBonus")}</span>
+                </Tooltip>
+              </div>
+            ) : (
+              d.skill_activation_rolls != null && (
+                <div className="prod-card__line">
+                  <Tooltip content={t("card.activationRollsTitle")} className="tooltip--inline">
+                    <IconSparkle className="prod-card__icon--sparkle" /> {fmt(d.skill_activation_rolls)}{" "}
+                    <Delta value={d.skill_activation_rolls} base={base?.skill_activation_rolls ?? null} />
+                    <span className="muted"> {t("card.activationRolls")}</span>
+                  </Tooltip>
+                </div>
+              )
+            )}
             {d.skill_self_energy != null && (
               <div className="prod-card__line">
                 <Tooltip content={t("card.selfEnergyTitle")} className="tooltip--inline">

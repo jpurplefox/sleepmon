@@ -40,9 +40,10 @@ schedule](0015-sleep-schedule.md): by default **8.5 h asleep at night and no nap
 ### Help cadence
 
 - **Seconds per help** starts from the species' base interval and is **shortened** by:
-  level (−0.2% per level above 1), **Helping Speed** sub skills, a helping **nature**,
-  a **higher ribbon** (500 h+), the **Good Camp Ticket** (×0.8), and an always-on
-  **energy bonus** (~2.22×, standing in for a well-rested Pokémon).
+  level (−0.2% per level above 1), **Helping Speed** and **Helping Bonus** sub skills
+  (in Team Analysis, teammates' Helping Bonus too; together at most −35%), a helping
+  **nature**, a **higher ribbon** (500 h+), the **Good Camp Ticket** (÷1.2), and an
+  always-on **energy bonus** (~2.22×, standing in for a well-rested Pokémon).
 - **helps/day** = 86,400 s ÷ seconds-per-help, spread across the full day; those helps
   are then split into the awake and asleep phases.
 
@@ -110,14 +111,15 @@ skill trigger and level, scale skill ingredients, and add to the carry limit.
   the ingredients. Lunar Blessing also gets berries, like Berry Burst (see
   [Berry Burst](0013-berry-burst.md)). Nuzzle's skill bonus isn't counted yet.
 - **Skills that grant helps** give team members ×N their usual help per trigger:
-  **Extra Helpful S** to one random member, **Heal Pulse** (Latias) to two (more with
+  **Extra Helpful S** and **Skillful Help S** (Hisuian Growlithe line) to one random
+  member, **Heal Pulse** (Latias) to two (more with
   **Latios** on the team), **Helper Boost** (Raikou, Entei, Suicune) to **every** member
   (more with more species sharing its berry, counted like Lunar Blessing). Targets are
   random and include the user. Without a team (Comparison, the Box) the helps show as a
   **count** — ×N helps per day *to each Pokémon reached*, not converted; Helper Boost
   and Heal Pulse assume the floor (alone, no Latios). In **Team Analysis** each occupied
   slot gets its expected share — all of it for Helper Boost, 2 ÷ slots for Heal Pulse,
-  1 ÷ slots for Extra Helpful (a split slot shares its part by weight) — each help worth
+  1 ÷ slots for Extra Helpful and Skillful Help (a split slot shares its part by weight) — each help worth
   **one normal help of that member**: its berry/ingredient split, at its level, with its
   map bonus. What they bring is **credited to the skill's owner**, like Berry Burst's
   teammate berries. Its own share joins its skill berries and skill ingredients (broken down
@@ -125,6 +127,14 @@ skill trigger and level, scale skill ingredients, and add to the carry limit.
   (Pokémon)*) and, on its card, in the **generic berry** row; teammates' ingredients go
   in a **generic ingredient** row whose tooltip lists each ingredient. Both count toward
   the team's berries and ingredients.
+- **Skillful Help S** also gives the member it reaches a few **skill-only rolls** (1 to
+  6 by skill level) at that member's own per-help skill chance (nature, sub skills and
+  bonuses in, pity proc out); any hit is one **main skill activation bonus** — an extra
+  trigger of that member's skill (a member holds at most one, so extra hits are wasted).
+  Without a team the card shows the rolls per day; in **Team Analysis** it shows the
+  expected activation bonuses per day across the team, split like Extra Helpful's helps.
+  It is counted as activations; what the extra triggers produce isn't added to the
+  target's output.
 - **Moonlight** (Umbreon) restores energy to itself and, half the time, also to a
   teammate; that expected energy shows with the other "to a random teammate" energy.
 - **Items a skill also gets** show as a daily count, on the card's Skill block and in
@@ -172,7 +182,7 @@ skill trigger and level, scale skill ingredients, and add to the carry limit.
   Skill and All specialists — and shown as **probabilities**.
 - With the default schedule (8.5 h at night, no nap) the numbers are those of a day of
   **15.5 h awake + 8.5 h asleep**.
-- The **Good Camp Ticket** shortens the help interval (**×0.8**) and enlarges inventory
+- The **Good Camp Ticket** shortens the help interval (**÷1.2**) and enlarges inventory
   (**×1.2**).
 - **Total strength** counts **berries + strength skills only**; ingredients / energy /
   shards do not add strength.

@@ -14,6 +14,7 @@ from dataclasses import dataclass
 
 from sleepmon.domain.berry_burst import BurstMember
 from sleepmon.domain.production import BerryYield, SlotProduction
+from sleepmon.domain.skills import activation_bonus_chance
 from sleepmon.domain.value_objects import Berry, Ingredient
 
 
@@ -69,5 +70,32 @@ def extra_help_yields(members: Sequence[BurstMember]) -> dict[str, HelpedYields]
             ),
             teammate_berries=tuple(sorted(yields, key=lambda y: y.strength, reverse=True)),
             teammate_ingredients=tuple(SlotProduction(i, a) for i, a in ingredients.items()),
+        )
+    return result
+
+
+def activation_bonus_triggers(members: Sequence[BurstMember]) -> dict[str, float]:
+    """Expected main skill activation bonuses per day each member's skill gives the team
+    (Skillful Help S), keyed by its id.
+
+    Each trigger picks one random member, the user included, like Extra Helpful's helps;
+    that member rolls its own per-help skill chance ``rolls`` times and any hit is one
+    bonus. The extra trigger is counted, not turned into the target's skill output.
+    """
+    occupied = len({m.slot for m in members})
+    result: dict[str, float] = {}
+    for helper in members:
+        bonus = helper.daily.activation_bonus
+        if bonus is None:
+            continue
+        per_slot = bonus.triggers / occupied
+        # Its own slot is always itself (a split partner is never on the team with it).
+        own = per_slot * activation_bonus_chance(bonus.rolls, helper.daily.skill_rate_per_help)
+        result[helper.id] = own + sum(
+            per_slot
+            * mate.weight
+            * activation_bonus_chance(bonus.rolls, mate.daily.skill_rate_per_help)
+            for mate in members
+            if mate.slot != helper.slot
         )
     return result

@@ -25,12 +25,16 @@ from sleepmon.domain.skills import (
     INGREDIENT_DRAW_AMOUNTS,
     INGREDIENT_MAGNET_AMOUNTS,
     INGREDIENT_MAGNET_PRESENT_AMOUNTS,
+    SKILLFUL_HELP_S_HELPS,
+    SKILLFUL_HELP_S_SKILL_ROLLS,
     SUPER_LUCK_BIG_DREAM_SHARD_AMOUNTS,
     SUPER_LUCK_DREAM_SHARD_AMOUNTS,
     TASTY_CHANCE_S_AMOUNTS,
     BerryBurstAmounts,
     HelpGrantPerTrigger,
     TeamContext,
+    activation_bonus_chance,
+    activation_bonus_rolls,
     assists_cooking,
     berry_burst_amounts,
     berry_burst_triggers,
@@ -679,6 +683,30 @@ def test_heal_pulse_grants_two_members_more_with_latios() -> None:
     assert help_grant(skill, 1) == HelpGrantPerTrigger(1, 2)
     assert help_grant(skill, 6) == HelpGrantPerTrigger(4, 2)
     assert help_grant(skill, 6, TeamContext(latios=True)) == HelpGrantPerTrigger(7, 2)
+
+
+def test_skillful_help_grants_its_helps_to_one_member() -> None:
+    # RaenonX master data (skill 42): ×3..×7 helps, 1..6 skill-only rolls.
+    assert SKILLFUL_HELP_S_HELPS == (3, 3, 4, 4, 5, 6, 7)
+    assert SKILLFUL_HELP_S_SKILL_ROLLS == (1, 2, 2, 3, 4, 5, 6)
+    assert help_grant("Skillful Help S", 1) == HelpGrantPerTrigger(3, 1)
+    assert help_grant("Skillful Help S", 7) == HelpGrantPerTrigger(7, 1)
+    assert help_grant("Skillful Help S", 9) == HelpGrantPerTrigger(7, 1)  # clamped
+    assert max_skill_level("Skillful Help S") == 7
+
+
+def test_skillful_help_gives_skill_only_rolls_by_level() -> None:
+    assert activation_bonus_rolls("Skillful Help S", 1) == 1
+    assert activation_bonus_rolls("Skillful Help S", 4) == 3
+    assert activation_bonus_rolls("Skillful Help S", 7) == 6
+    assert activation_bonus_rolls("Extra Helpful S", 7) is None
+
+
+def test_activation_bonus_needs_at_least_one_hit() -> None:
+    assert activation_bonus_chance(1, 0.05) == pytest.approx(0.05)
+    assert activation_bonus_chance(3, 0.05) == pytest.approx(1 - 0.95**3)
+    assert activation_bonus_chance(0, 0.5) == 0.0
+    assert activation_bonus_chance(2, 1.5) == 1.0  # a rate past 1 is clamped
 
 
 def test_other_skills_grant_no_helps() -> None:

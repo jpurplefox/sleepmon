@@ -51,6 +51,7 @@ from sleepmon.domain.catalog_data import (
     ALL_INGREDIENTS_LEVEL,
     GOOD_CAMP_TICKET_POT_FACTOR,
     ISLAND_EXPERT,
+    MAX_AREA_BONUS_PCT,
     MAX_FAVORITE_BERRIES,
     MAX_RECIPE_LEVEL,
 )
@@ -90,6 +91,7 @@ from sleepmon.domain.production import (
     BerryYield,
     DailyProduction,
     SlotProduction,
+    active_sub_skills,
     daily_production,
     main_ingredient,
     scale_daily,
@@ -98,7 +100,11 @@ from sleepmon.domain.progress import validate_pot_size
 from sleepmon.domain.saved_team import contains, without_member
 from sleepmon.domain.sleep import SleepSchedule
 from sleepmon.domain.species import Species
-from sleepmon.domain.team_helps import HelpedYields, extra_help_yields
+from sleepmon.domain.team_helps import (
+    HelpedYields,
+    activation_bonus_triggers,
+    extra_help_yields,
+)
 from sleepmon.domain.value_objects import (
     Berry,
     Ingredient,
@@ -199,6 +205,8 @@ def _production_result(daily: DailyProduction, *, in_team: bool = False) -> Prod
         skill_candy=daily.skill_candy,
         skill_berry_juice=daily.skill_berry_juice,
         skill_energy_drain=daily.skill_energy_drain,
+        skill_activation_rolls=daily.skill_activation_rolls,
+        teammate_skill_activations=daily.teammate_skill_activations if in_team else None,
         teammate_berries=(
             [BerryYieldDTO(y.berry.value, y.amount, y.strength) for y in daily.teammate_berries]
             if in_team
@@ -664,9 +672,10 @@ class DefaultProductionService(ProductionService):
             if abs(total_weight - 1.0) > self._WEIGHT_EPS:
                 raise ValidationError("Los pesos de un slot deben sumar 1.")
 
-        if not 0.0 <= data.island_bonus <= 0.85:
+        max_bonus = MAX_AREA_BONUS_PCT / 100
+        if not 0.0 <= data.island_bonus <= max_bonus:
             raise ValidationError(
-                f"El bonus de isla debe estar entre 0 y 0.85; llegó {data.island_bonus}."
+                f"El bonus de isla debe estar entre 0 y {max_bonus}; llegó {data.island_bonus}."
             )
         validate_pot_size(data.pot_size)
         map_bonuses = _map_bonuses(
@@ -684,6 +693,15 @@ class DefaultProductionService(ProductionService):
             for entry, weight, slot_index in flat
         ]
         roster = [(slot_index, cfg.species) for _, _, slot_index, cfg in configs]
+        # Helping Bonus speeds up the whole team; an alternate brings its slot share.
+        helping_bonuses = [
+            (
+                slot_index,
+                weight
+                * active_sub_skills(cfg.sub_skills, cfg.level).count(SubSkill.HELPING_BONUS),
+            )
+            for _, weight, slot_index, cfg in configs
+        ]
         members: list[BurstMember] = []
         for entry, weight, slot_index, cfg in configs:
             daily = daily_production(
@@ -699,6 +717,7 @@ class DefaultProductionService(ProductionService):
                 event=event,
                 team_context=team_context_for(slot_index, cfg.species, roster),
                 sleep=sleep,
+                team_helping_bonus=sum(n for s, n in helping_bonuses if s != slot_index),
             )
             scaled = scale_daily(daily, weight)
             members.append(
@@ -709,6 +728,7 @@ class DefaultProductionService(ProductionService):
         # helps bring, both credited to the skill's owner.
         from_teammates = teammate_berries(members, map_bonuses)
         from_helps = extra_help_yields(members)
+        from_bonus = activation_bonus_triggers(members)
         entries: list[tuple[str, str, DailyProduction]] = []
         member_productions: dict[str, ProductionResult] = {}
         for m in members:
@@ -717,6 +737,8 @@ class DefaultProductionService(ProductionService):
                 daily = replace(daily, teammate_berries=from_teammates[m.id])
             if m.id in from_helps:
                 daily = _with_granted_helps(daily, from_helps[m.id])
+            if m.id in from_bonus:
+                daily = replace(daily, teammate_skill_activations=from_bonus[m.id])
             member_productions[m.id] = _production_result(daily, in_team=True)
             entries.append((m.id, m.species.name, daily))
 

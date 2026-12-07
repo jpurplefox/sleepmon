@@ -27,7 +27,7 @@ from typing import Final
 from sleepmon.domain.catalog_data import (
     FREQUENCY_REDUCTION_PER_LEVEL,
     GOOD_CAMP_TICKET_INVENTORY_FACTOR,
-    GOOD_CAMP_TICKET_SPEED_FACTOR,
+    GOOD_CAMP_TICKET_SPEED_BONUS,
     MAX_ENERGY_BONUS,
     MAX_INGREDIENTS,
     MAX_LEVEL,
@@ -44,6 +44,7 @@ from sleepmon.domain.meal_coverage import MealCoverage, covers_meals, meal_cover
 from sleepmon.domain.skills import (
     NO_TEAM_CONTEXT,
     TeamContext,
+    activation_bonus_rolls,
     assists_cooking,
     berry_burst_amounts,
     berry_burst_triggers,
@@ -106,8 +107,11 @@ _NO_MAP: Final[MapBonuses] = MapBonuses()
 _SPEED_SUBSKILLS: Final[Mapping[SubSkill, float]] = {
     SubSkill.HELPING_SPEED_M: 0.14,
     SubSkill.HELPING_SPEED_S: 0.07,
-    SubSkill.HELPING_BONUS: 0.05,  # comparador: solo cuenta para sí mismo, no ×equipo
+    SubSkill.HELPING_BONUS: 0.05,  # own; teammates' come in via ``team_helping_bonus``
 }
+_HELPING_BONUS_SPEED: Final[float] = _SPEED_SUBSKILLS[SubSkill.HELPING_BONUS]
+# Speed sub skills together shorten the interval by at most 35% (Neroli's Lab).
+_MAX_SPEED_SUBSKILLS: Final[float] = 0.35
 _INGREDIENT_SUBSKILLS: Final[Mapping[SubSkill, float]] = {
     SubSkill.INGREDIENT_FINDER_M: 0.36,
     SubSkill.INGREDIENT_FINDER_S: 0.18,
@@ -209,6 +213,15 @@ class HelpGrant:
 
 
 @dataclass(frozen=True, slots=True)
+class ActivationBonusGrant:
+    """Skill-only rolls a skill gives its random target (Skillful Help S): ``triggers``
+    per day, each worth ``rolls`` rolls of the target's own skill chance."""
+
+    triggers: float
+    rolls: int
+
+
+@dataclass(frozen=True, slots=True)
 class SleepSessionProduction:
     """One sleep: its length, the time spent full (berries only), and its skill chances."""
 
@@ -299,6 +312,16 @@ class DailyProduction:
     skill_energy_drain: float | None = None
     # Chance of covering every meal (PRD 0024); only Cooking Power-Up S specialists.
     meal_coverage: MealCoverage | None = None
+    # Per-help skill chance (0..1) before the pity proc (intensive): what an activation
+    # bonus roll uses.
+    skill_rate_per_help: float = 0.0
+    # Skillful Help S: the activation bonus rolls it grants (None for other skills).
+    activation_bonus: ActivationBonusGrant | None = None
+    # Skill-only rolls per day granted to the target: triggers × rolls (None if n/a).
+    skill_activation_rolls: float | None = None
+    # Expected main skill activation bonuses per day it gives team members, filled by
+    # the team pass only.
+    teammate_skill_activations: float | None = None
 
 
 def scale_daily(daily: DailyProduction, weight: float) -> DailyProduction:
@@ -357,6 +380,15 @@ def scale_daily(daily: DailyProduction, weight: float) -> DailyProduction:
         skill_candy=_s(daily.skill_candy),
         skill_berry_juice=_s(daily.skill_berry_juice),
         skill_energy_drain=_s(daily.skill_energy_drain),
+        activation_bonus=(
+            None
+            if daily.activation_bonus is None
+            else ActivationBonusGrant(
+                daily.activation_bonus.triggers * weight, daily.activation_bonus.rolls
+            )
+        ),
+        skill_activation_rolls=_s(daily.skill_activation_rolls),
+        teammate_skill_activations=_s(daily.teammate_skill_activations),
     )
 
 
@@ -364,6 +396,15 @@ def _berry_per_help(specialty: Specialty) -> int:
     if specialty in (Specialty.BERRIES, Specialty.ALL):
         return _BERRY_PER_HELP_SPECIALTY
     return _BERRY_PER_HELP_OTHER
+
+
+def active_sub_skills(sub_skills: tuple[SubSkill, ...], level: int) -> tuple[SubSkill, ...]:
+    """The sub skills already unlocked at ``level`` (slots open at 10/25/50/70/80)."""
+    return tuple(
+        s
+        for i, s in enumerate(sub_skills)
+        if i < len(SUB_SKILL_UNLOCK_LEVELS) and level >= SUB_SKILL_UNLOCK_LEVELS[i]
+    )
 
 
 def daily_production(
@@ -379,6 +420,7 @@ def daily_production(
     event: EventBonus = NO_EVENT,
     team_context: TeamContext = NO_TEAM_CONTEXT,
     sleep: SleepSchedule = DEFAULT_SLEEP,
+    team_helping_bonus: float = 0.0,
 ) -> DailyProduction:
     """Estimates daily production from ingredients, level, nature and sub skills.
 
@@ -391,7 +433,8 @@ def daily_production(
     ``map_bonuses`` (neutral by default) brings the expert-mode effects; the skill
     level actually used is reported in ``effective_skill_level``. ``event`` (neutral by
     default) brings a hand-built event's per-member boosts. ``team_context`` is the
-    team context Draco Meteor reads (the floor by default).
+    team context Draco Meteor reads (the floor by default). ``team_helping_bonus`` is
+    how many Helping Bonus the teammates bring (slot-share weighted; 0 alone).
     """
     if len(ingredients) != MAX_INGREDIENTS:
         raise ValueError(
@@ -415,17 +458,16 @@ def daily_production(
 
     # Solo cuentan las sub skills DESBLOQUEADAS al nivel (cada slot abre a 10/25/50/
     # 70/80); las que el nivel todavía no activó se ignoran.
-    active = tuple(
-        s
-        for i, s in enumerate(sub_skills)
-        if i < len(SUB_SKILL_UNLOCK_LEVELS) and level >= SUB_SKILL_UNLOCK_LEVELS[i]
-    )
+    active = active_sub_skills(sub_skills, level)
 
     # Las sub skills de velocidad SUMAN entre sí; la naturaleza y el listón se COMPONEN
     # (multiplican) por encima, cada uno como un factor aparte (no se suman con las sub
     # skills). El listón solo da velocidad si al Pokémon le quedan evoluciones (las
     # formas finales no reciben), y a las 500h/2000h.
-    speed_ss = sum(_SPEED_SUBSKILLS.get(s, 0.0) for s in active)
+    speed_ss = (
+        sum(_SPEED_SUBSKILLS.get(s, 0.0) for s in active)
+        + _HELPING_BONUS_SPEED * team_helping_bonus
+    )
     ribbon_factor = 1 - ribbon_speed_bonus(ribbon, species.evolutions_remaining)
     ingredient_ss = sum(_INGREDIENT_SUBSKILLS.get(s, 0.0) for s in active)
     skill_ss = sum(_SKILL_SUBSKILLS.get(s, 0.0) for s in active)
@@ -433,23 +475,22 @@ def daily_production(
     berry_finding = _BERRY_FINDING_S_BONUS if SubSkill.BERRY_FINDING_S in active else 0
 
     # Frecuencia: baja con el nivel (-0.2%/nivel), con las sub skills de velocidad
-    # ((1 − Σ)), con la naturaleza (factor compuesto) y con el listón (otro factor
+    # ((1 − Σ), Σ capped at 35%), con la naturaleza (factor compuesto) y con el listón (otro factor
     # compuesto). El intervalo (ya con el bonus de energía) se trunca a segundos
     # enteros —"cada mm:ss"— y de ahí salen las ayudas.
     level_factor = 1 - FREQUENCY_REDUCTION_PER_LEVEL * (level - 1)
-    speed_factor = max(
-        0.05,
-        (1 - speed_ss)
+    speed_factor = (
+        (1 - min(speed_ss, _MAX_SPEED_SUBSKILLS))
         * ribbon_factor
-        * _nature_factor(nature, NatureStat.SPEED_OF_HELP, *_NATURE_SPEED),
+        * _nature_factor(nature, NatureStat.SPEED_OF_HELP, *_NATURE_SPEED)
     )
-    camp_speed = GOOD_CAMP_TICKET_SPEED_FACTOR if good_camp_ticket else 1.0
+    camp_speed = GOOD_CAMP_TICKET_SPEED_BONUS if good_camp_ticket else 1.0
     seconds_per_help = math.floor(
         species.help_frequency_seconds
         * level_factor
         * speed_factor
-        * camp_speed
         * effects.speed_factor
+        / camp_speed
         / MAX_ENERGY_BONUS
     )
     helps_per_second = 1 / seconds_per_help
@@ -466,21 +507,19 @@ def daily_production(
     )
     berry_rate = max(0.0, 1 - ingredient_rate)
     # Stacked factors are unbounded; the per-help rate is a probability, so clamp to [0, 1].
-    effective_skill_rate = _effective_skill_rate(
-        min(
-            1.0,
-            max(
-                0.0,
-                species.skill_percentage
-                / 100
-                * (1 + skill_ss)
-                * _nature_factor(nature, NatureStat.MAIN_SKILL_CHANCE, *_NATURE_SKILL)
-                * effects.skill_rate_factor
-                * boosts.skill_rate_factor,
-            ),
+    skill_rate_per_help = min(
+        1.0,
+        max(
+            0.0,
+            species.skill_percentage
+            / 100
+            * (1 + skill_ss)
+            * _nature_factor(nature, NatureStat.MAIN_SKILL_CHANCE, *_NATURE_SKILL)
+            * effects.skill_rate_factor
+            * boosts.skill_rate_factor,
         ),
-        species.pity_helps,
     )
+    effective_skill_rate = _effective_skill_rate(skill_rate_per_help, species.pity_helps)
 
     camp_inventory = GOOD_CAMP_TICKET_INVENTORY_FACTOR if good_camp_ticket else 1.0
     inventory = round(
@@ -655,6 +694,11 @@ def daily_production(
     granted = None if grant is None else HelpGrant(skill_triggers * grant.helps, grant.targets)
     skill_extra_helpful = None if granted is None else granted.per_target
 
+    # Skillful Help S: each trigger also gives its target a few skill-only rolls; the team
+    # pass turns them into activation bonuses with each member's own skill chance.
+    rolls = activation_bonus_rolls(species.main_skill, effective_skill_level)
+    activation_bonus = None if rolls is None else ActivationBonusGrant(skill_triggers, rolls)
+
     # Energía a un compañero al azar: la da Energizing Cheer S, el BONUS de Cooking
     # Power-Up S (Minus) de Minun (asumiendo compañero Plus/Minus presente) y Moonlight
     # half the time. El total repartido en el día es disparos × cantidad esperada.
@@ -753,6 +797,9 @@ def daily_production(
         skill_berry_juice=None if per_juice is None else skill_triggers * per_juice,
         skill_energy_drain=None if per_drain is None else skill_triggers * per_drain,
         meal_coverage=coverage,
+        skill_rate_per_help=skill_rate_per_help,
+        activation_bonus=activation_bonus,
+        skill_activation_rolls=None if rolls is None else skill_triggers * rolls,
     )
 
 

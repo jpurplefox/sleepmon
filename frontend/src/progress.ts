@@ -6,6 +6,7 @@ import type { PlayerProgress, ProgressPatch } from "./types";
 export const DEFAULT_POT_SIZE = 21;
 export const DEFAULT_RECIPE_LEVEL = 1;
 export const DEFAULT_AREA_BONUS = 0;
+export const MAX_AREA_BONUS_PCT = 95;
 
 /** What an account reads before anything is saved, and while the query is in flight. */
 export const EMPTY_PROGRESS: PlayerProgress = {

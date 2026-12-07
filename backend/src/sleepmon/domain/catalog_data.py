@@ -67,9 +67,9 @@ DEFAULT_NAP_MINUTES: Final[int] = 120  # where a nap starts when turned on
 # por encima de 1 resta 0.2% de la frecuencia base -> freq = base * (1 - 0.002*(lvl-1)).
 FREQUENCY_REDUCTION_PER_LEVEL: Final[float] = 0.002
 
-# Good Camp Ticket: los Pokémon ayudan 20% más rápido (intervalo × 0.8) y cargan
-# 20% más de inventario (carry size × 1.2). The pot factor is applied in domain/pot.py.
-GOOD_CAMP_TICKET_SPEED_FACTOR: Final[float] = 0.8
+# Good Camp Ticket: helpers work 20% faster (help interval ÷ 1.2, as Neroli's Lab models
+# it) and carry 20% more (carry size × 1.2). The pot factor is applied in domain/pot.py.
+GOOD_CAMP_TICKET_SPEED_BONUS: Final[float] = 1.2
 GOOD_CAMP_TICKET_INVENTORY_FACTOR: Final[float] = 1.2
 GOOD_CAMP_TICKET_POT_FACTOR: Final[float] = 1.5
 
@@ -389,6 +389,7 @@ INGREDIENT_STRENGTH: Final[dict[Ingredient, int]] = {
     Ingredient.BEAN_SAUSAGE: 103,
     Ingredient.WARMING_GINGER: 109,
     Ingredient.SNOOZY_TOMATO: 110,
+    Ingredient.SNACKABLE_NUTS: 112,
     Ingredient.FANCY_EGG: 115,
     Ingredient.PURE_OIL: 121,
     Ingredient.SOFT_POTATO: 124,
@@ -447,13 +448,13 @@ assert len(RECIPE_LEVEL_BONUS) == MAX_RECIPE_LEVEL
 
 
 # Pot capacity ladder. v3.6.0 remapped the low rungs: the base moved 15 -> 21 and the
-# first steps go +2 up to 33, then +3 to the cap.
-POT_LADDER: Final[tuple[int, ...]] = (21, 23, 25, 27, 29, 31, *range(33, 82, 3))
+# first steps go +2 up to 33, then +3 to the cap (87 since Nov 2026).
+POT_LADDER: Final[tuple[int, ...]] = (21, 23, 25, 27, 29, 31, *range(33, 88, 3))
 DEFAULT_POT_SIZE: Final[int] = POT_LADDER[0]
-MAX_AREA_BONUS_PCT: Final[int] = 85
+MAX_AREA_BONUS_PCT: Final[int] = 95
 
-assert len(POT_LADDER) == 23
-assert POT_LADDER[-1] == 81
+assert len(POT_LADDER) == 25
+assert POT_LADDER[-1] == 87
 
 
 def recipe_level_bonus(level: int) -> float:

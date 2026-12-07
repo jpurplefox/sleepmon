@@ -54,7 +54,7 @@ def test_area_bonus_in_range(pct: int) -> None:
     validate_area_bonus(pct)
 
 
-@pytest.mark.parametrize("pct", [-1, 86, 120])
+@pytest.mark.parametrize("pct", [-1, 96, 120])
 def test_area_bonus_out_of_range(pct: int) -> None:
     with pytest.raises(ValidationError):
         validate_area_bonus(pct)
