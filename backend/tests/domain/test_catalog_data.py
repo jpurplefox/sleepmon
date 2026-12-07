@@ -33,6 +33,7 @@ from sleepmon.domain.value_objects import (
     Specialty,
     SubSkill,
     SubSkillTier,
+    Type,
 )
 
 I = Ingredient  # noqa: E741 — compact alias for the ingredient pool
@@ -177,7 +178,7 @@ def test_species_names_are_unique() -> None:
 
 def test_catalog_covers_the_full_helper_roster() -> None:
     # Full game dataset (nitoyon cross-checked with nerolis-lab).
-    assert len(SEED_SPECIES) == 253
+    assert len(SEED_SPECIES) == 255
     assert {sp.specialty for sp in SEED_SPECIES} == set(Specialty)
     assert {sp.sleep_type for sp in SEED_SPECIES} == set(SleepType)
 
@@ -235,6 +236,39 @@ def test_gengar_has_its_corrected_ingredient_rate() -> None:
     assert gengar.ingredient_percentage == 16.6
     assert gengar.skill_percentage == 2.4
     assert gengar.help_frequency_seconds == 2200
+
+
+def test_hisuian_growlithe_line_has_its_real_data() -> None:
+    # Super Skill Week Part 4 arrivals (RaenonX master data, Dec 2026).
+    growlithe = _by_name("Growlithe (Hisui)")
+    assert growlithe.dex == 58
+    assert growlithe.specialty is Specialty.SKILLS
+    assert growlithe.berry is Berry.SITRUS
+    assert growlithe.type is Type.ROCK
+    assert growlithe.sleep_type is SleepType.SNOOZING
+    assert growlithe.main_skill == "Skillful Help S"
+    assert growlithe.ingredients == (
+        Ingredient.FIERY_HERB,
+        Ingredient.TASTY_MUSHROOM,
+        Ingredient.WARMING_GINGER,
+    )
+    assert growlithe.help_frequency_seconds == 4400
+    assert growlithe.ingredient_percentage == 14.1
+    assert growlithe.skill_percentage == 4.9
+    assert growlithe.ingredient_amounts == ((1,), (2, 2), (4, 3, 4))
+    assert growlithe.base_inventory == 9
+    assert growlithe.line_evolutions == 1
+    arcanine = _by_name("Arcanine (Hisui)")
+    assert arcanine.dex == 59
+    assert arcanine.berry is Berry.SITRUS
+    assert arcanine.main_skill == "Skillful Help S"
+    assert arcanine.help_frequency_seconds == 2600
+    assert arcanine.ingredient_percentage == 13.9
+    assert arcanine.skill_percentage == 5.1
+    assert arcanine.ingredient_amounts == ((1,), (2, 2), (4, 3, 4))
+    assert arcanine.base_inventory == 17
+    assert arcanine.evolution_stage == 1
+    assert previous_stage_of("Arcanine (Hisui)") == "Growlithe (Hisui)"
 
 
 def test_known_species_have_the_correct_real_data() -> None:

@@ -134,6 +134,7 @@ const MAIN_SKILLS_ES: Record<string, string> = {
   "Cooking Power-Up S": "Receta Sustanciosa S",
   "Tasty Chance S": "Cocinitas S",
   "Extra Helpful S": "Superútil S",
+  "Skillful Help S": "Ayudita Hábil S",
   "Metronome": "Metrónomo",
   "Berry Burst": "Bayamanía",
   "Helper Boost": "Mejora de Ayuda",

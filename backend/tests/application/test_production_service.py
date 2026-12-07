@@ -1433,6 +1433,31 @@ def test_team_extra_helpful_helps_turn_into_berries_and_ingredients(
     assert team.total_ingredients == pytest.approx(produced)
 
 
+def test_team_skillful_help_grants_helps_and_activation_bonuses(
+    production_service: DefaultProductionService,
+) -> None:
+    arcanine = {"species": "Arcanine (Hisui)", "ingredients": ["Fiery Herb"] * 3}
+    team = production_service.compute_team_production(
+        TeamProductionInput(
+            slots=[
+                SlotInput(entries=[_entry("h", **arcanine)]),
+                SlotInput(entries=[_entry("p")]),
+            ],
+            meals=[],
+        )
+    )
+    prod = next(m for m in team.members if m.id == "h").production
+    pikachu = next(m for m in team.members if m.id == "p").production
+    # The helps land like Extra Helpful's: Pikachu's share as Grepa credited to it.
+    assert prod.teammate_berries is not None
+    assert [y.berry for y in prod.teammate_berries] == ["Grepa"]
+    assert prod.skill_activation_rolls == pytest.approx(prod.skill_triggers * 1)
+    assert prod.teammate_skill_activations is not None
+    assert 0 < prod.teammate_skill_activations < prod.skill_triggers
+    assert pikachu.teammate_skill_activations is None
+    assert pikachu.skill_activation_rolls is None
+
+
 def test_team_helper_boost_helps_every_member_more_with_same_berry_species(
     production_service: DefaultProductionService,
 ) -> None:

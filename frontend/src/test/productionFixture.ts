@@ -57,6 +57,8 @@ export const production = {
   "skill_candy": null,
   "skill_berry_juice": null,
   "skill_energy_drain": null,
+  "skill_activation_rolls": null,
+  "teammate_skill_activations": null,
   "teammate_berries": null,
   "teammate_ingredients": null
 } as unknown as Production;

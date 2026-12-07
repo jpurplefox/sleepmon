@@ -18,6 +18,7 @@ from sleepmon.domain.event_bonus import (
 from sleepmon.domain.event_bonus import EventEffectKind as K
 from sleepmon.domain.map_bonuses import MapBonuses
 from sleepmon.domain.production import (
+    ActivationBonusGrant,
     BerryYield,
     DailyProduction,
     HelpGrant,
@@ -1781,6 +1782,31 @@ def test_help_grant_is_scaled_by_weight() -> None:
     assert prod.help_grant is not None
     half = scale_daily(prod, 0.5).help_grant
     assert half == HelpGrant(pytest.approx(prod.help_grant.per_target * 0.5), 1)
+
+
+def test_skillful_help_grants_helps_and_skill_only_rolls() -> None:
+    species = _species(main_skill="Skillful Help S", specialty=Specialty.SKILLS)
+    prod = daily_production(species, _INGREDIENTS, level=60, skill_level=7)
+    assert prod.help_grant == HelpGrant(pytest.approx(prod.skill_triggers * 7), 1)
+    assert prod.skill_extra_helpful == pytest.approx(prod.skill_triggers * 7)
+    assert prod.activation_bonus == ActivationBonusGrant(pytest.approx(prod.skill_triggers), 6)
+    assert prod.skill_activation_rolls == pytest.approx(prod.skill_triggers * 6)
+
+
+def test_activation_bonus_is_scaled_by_weight() -> None:
+    species = _species(main_skill="Skillful Help S", specialty=Specialty.SKILLS)
+    prod = daily_production(species, _INGREDIENTS, level=60, skill_level=1)
+    half = scale_daily(prod, 0.5)
+    assert half.activation_bonus == ActivationBonusGrant(pytest.approx(prod.skill_triggers / 2), 1)
+    assert half.skill_activation_rolls == pytest.approx(prod.skill_triggers / 2)
+    assert half.skill_rate_per_help == prod.skill_rate_per_help  # intensive
+
+
+def test_skill_rate_per_help_is_the_rate_before_the_pity_proc() -> None:
+    species = _species(main_skill="Skillful Help S", specialty=Specialty.SKILLS)
+    prod = daily_production(species, _INGREDIENTS, level=60)
+    assert prod.skill_rate_per_help == pytest.approx(species.skill_percentage / 100)
+    assert daily_production(_species(), _INGREDIENTS, level=60).activation_bonus is None
 
 
 def test_moonlight_also_shares_energy_with_a_teammate() -> None:

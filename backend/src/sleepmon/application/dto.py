@@ -211,6 +211,10 @@ class ProductionResult:
     skill_candy: float | None = None  # Present: candies per day (any Pokémon's)
     skill_berry_juice: float | None = None  # Berry Juice: juices per day
     skill_energy_drain: float | None = None  # Bad Dreams: energy off each non-Dark teammate
+    # Skillful Help S: skill-only rolls per day granted to its target (None for others).
+    skill_activation_rolls: float | None = None
+    # Skillful Help S: expected activation bonuses per day for the team; only in a team.
+    teammate_skill_activations: float | None = None
     # The main ingredient with every slot unlocked (level 60): what Comparison matches on.
     main_ingredient_at_60: str | None = None
     # Berries obtained from teammates: only for a burster inside a team, else None.
