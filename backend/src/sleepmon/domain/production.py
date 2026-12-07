@@ -43,6 +43,7 @@ from sleepmon.domain.map_bonuses import MapBonuses, berry_effects
 from sleepmon.domain.skills import (
     NO_TEAM_CONTEXT,
     TeamContext,
+    activation_bonus_rolls,
     assists_cooking,
     berry_burst_amounts,
     berry_burst_triggers,
@@ -211,6 +212,15 @@ class HelpGrant:
 
 
 @dataclass(frozen=True, slots=True)
+class ActivationBonusGrant:
+    """Skill-only rolls a skill gives its random target (Skillful Help S): ``triggers``
+    per day, each worth ``rolls`` rolls of the target's own skill chance."""
+
+    triggers: float
+    rolls: int
+
+
+@dataclass(frozen=True, slots=True)
 class SleepSessionProduction:
     """One sleep: its length, the time spent full (berries only), and its skill chances."""
 
@@ -299,6 +309,16 @@ class DailyProduction:
     skill_berry_juice: float | None = None
     # Energy per day each non-Dark teammate loses (Bad Dreams); None if not applicable.
     skill_energy_drain: float | None = None
+    # Per-help skill chance (0..1) before the pity proc (intensive): what an activation
+    # bonus roll uses.
+    skill_rate_per_help: float = 0.0
+    # Skillful Help S: the activation bonus rolls it grants (None for other skills).
+    activation_bonus: ActivationBonusGrant | None = None
+    # Skill-only rolls per day granted to the target: triggers × rolls (None if n/a).
+    skill_activation_rolls: float | None = None
+    # Expected main skill activation bonuses per day it gives team members, filled by
+    # the team pass only.
+    teammate_skill_activations: float | None = None
 
 
 def scale_daily(daily: DailyProduction, weight: float) -> DailyProduction:
@@ -357,6 +377,15 @@ def scale_daily(daily: DailyProduction, weight: float) -> DailyProduction:
         skill_candy=_s(daily.skill_candy),
         skill_berry_juice=_s(daily.skill_berry_juice),
         skill_energy_drain=_s(daily.skill_energy_drain),
+        activation_bonus=(
+            None
+            if daily.activation_bonus is None
+            else ActivationBonusGrant(
+                daily.activation_bonus.triggers * weight, daily.activation_bonus.rolls
+            )
+        ),
+        skill_activation_rolls=_s(daily.skill_activation_rolls),
+        teammate_skill_activations=_s(daily.teammate_skill_activations),
     )
 
 
@@ -475,21 +504,19 @@ def daily_production(
     )
     berry_rate = max(0.0, 1 - ingredient_rate)
     # Stacked factors are unbounded; the per-help rate is a probability, so clamp to [0, 1].
-    effective_skill_rate = _effective_skill_rate(
-        min(
-            1.0,
-            max(
-                0.0,
-                species.skill_percentage
-                / 100
-                * (1 + skill_ss)
-                * _nature_factor(nature, NatureStat.MAIN_SKILL_CHANCE, *_NATURE_SKILL)
-                * effects.skill_rate_factor
-                * boosts.skill_rate_factor,
-            ),
+    skill_rate_per_help = min(
+        1.0,
+        max(
+            0.0,
+            species.skill_percentage
+            / 100
+            * (1 + skill_ss)
+            * _nature_factor(nature, NatureStat.MAIN_SKILL_CHANCE, *_NATURE_SKILL)
+            * effects.skill_rate_factor
+            * boosts.skill_rate_factor,
         ),
-        species.pity_helps,
     )
+    effective_skill_rate = _effective_skill_rate(skill_rate_per_help, species.pity_helps)
 
     camp_inventory = GOOD_CAMP_TICKET_INVENTORY_FACTOR if good_camp_ticket else 1.0
     inventory = round(
@@ -654,6 +681,11 @@ def daily_production(
     granted = None if grant is None else HelpGrant(skill_triggers * grant.helps, grant.targets)
     skill_extra_helpful = None if granted is None else granted.per_target
 
+    # Skillful Help S: each trigger also gives its target a few skill-only rolls; the team
+    # pass turns them into activation bonuses with each member's own skill chance.
+    rolls = activation_bonus_rolls(species.main_skill, effective_skill_level)
+    activation_bonus = None if rolls is None else ActivationBonusGrant(skill_triggers, rolls)
+
     # Energía a un compañero al azar: la da Energizing Cheer S, el BONUS de Cooking
     # Power-Up S (Minus) de Minun (asumiendo compañero Plus/Minus presente) y Moonlight
     # half the time. El total repartido en el día es disparos × cantidad esperada.
@@ -751,6 +783,9 @@ def daily_production(
         skill_candy=None if per_candy is None else skill_triggers * per_candy,
         skill_berry_juice=None if per_juice is None else skill_triggers * per_juice,
         skill_energy_drain=None if per_drain is None else skill_triggers * per_drain,
+        skill_rate_per_help=skill_rate_per_help,
+        activation_bonus=activation_bonus,
+        skill_activation_rolls=None if rolls is None else skill_triggers * rolls,
     )
 
 

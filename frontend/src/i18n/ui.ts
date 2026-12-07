@@ -332,6 +332,12 @@ export const UI: Record<Lang, Record<string, string>> = {
     "card.helpMultTeam": "de ayuda · a cada Pokémon",
     "card.helpMultTitle":
       "Ayudas por día que la skill le da a cada Pokémon que alcanza (disparos × ×N del nivel)",
+    "card.activationBonus": "activaciones extra de skill del equipo",
+    "card.activationBonusTitle":
+      "Bonus de activación de skill por día que reparte al equipo: cada disparo tira la probabilidad de skill del Pokémon que alcanza (promedio)",
+    "card.activationRolls": "tiradas de skill para un Pokémon",
+    "card.activationRollsTitle":
+      "Tiradas de skill por día que la skill le da al Pokémon que alcanza; si alguna acierta, gana una activación extra (en un equipo se muestran las activaciones esperadas)",
     "card.selfEnergy": "de energía para sí mismo",
     "card.selfEnergyTitle":
       "Energía que la skill recupera por día al propio Pokémon",
@@ -1164,6 +1170,12 @@ export const UI: Record<Lang, Record<string, string>> = {
     "card.helpMultTeam": "help · to each Pokémon",
     "card.helpMultTitle":
       "Helps per day the skill gives each Pokémon it reaches (triggers × ×N of the level)",
+    "card.activationBonus": "extra skill activations for the team",
+    "card.activationBonusTitle":
+      "Main skill activation bonuses per day it gives the team: each trigger rolls the skill chance of the Pokémon it reaches (average)",
+    "card.activationRolls": "skill rolls for one Pokémon",
+    "card.activationRollsTitle":
+      "Skill rolls per day the skill gives the Pokémon it reaches; any hit earns it one extra activation (inside a team, the expected activations are shown)",
     "card.selfEnergy": "Energy for itself",
     "card.selfEnergyTitle":
       "Energy the skill restores per day to the Pokémon itself",

@@ -25,6 +25,7 @@ describe("tMainSkill", () => {
 
   it("translates the base name in Spanish", () => {
     expect(tMainSkill("Ingredient Magnet S", "es")).toBe("Imán Ingredientes S");
+    expect(tMainSkill("Skillful Help S", "es")).toBe("Ayudita Hábil S");
   });
 
   it("translates the base and the parenthesised variant separately", () => {

@@ -154,6 +154,21 @@ export function extraHelpfulAmount(level: number): number {
   return EXTRA_HELPFUL_S_AMOUNTS[idx(level)];
 }
 
+// Skillful Help S (Hisuian Growlithe line): ×N the usual help from one random member,
+// plus skill-only rolls for that member: any hit gives it a main skill activation bonus.
+export const SKILLFUL_HELP_S_HELPS = [3, 3, 4, 4, 5, 6, 7];
+export const SKILLFUL_HELP_S_SKILL_ROLLS = [1, 2, 2, 3, 4, 5, 6];
+
+export function isSkillfulHelp(mainSkill: string | undefined): boolean {
+  return !!mainSkill && mainSkill.startsWith("Skillful Help S");
+}
+
+/** Chance that `rolls` skill-only rolls at `skillRate` (per help, 0..1) hit at least once. */
+export function activationBonusChance(rolls: number, skillRate: number): number {
+  const rate = Math.min(Math.max(skillRate, 0), 1);
+  return 1 - (1 - rate) ** Math.max(rolls, 0);
+}
+
 // Energizing Cheer S: energía a un compañero al azar por nivel (1..6). Topa en 6.
 export const ENERGIZING_CHEER_S_AMOUNTS = [14, 17, 22, 28, 38, 50];
 // Heal Pulse (Latias): energy to each of two teammates, plus ×N their help.
@@ -394,6 +409,13 @@ export function skillDescription(
     return es
       ? `Consigue al instante ×${n} la ayuda habitual de un Pokémon ayudante.`
       : `Instantly gets you ×${n} the usual help from a helper Pokémon.`;
+  }
+  if (isSkillfulHelp(mainSkill)) {
+    const helps = SKILLFUL_HELP_S_HELPS[idx(level)];
+    const rolls = SKILLFUL_HELP_S_SKILL_ROLLS[idx(level)];
+    return es
+      ? `Consigue al instante ×${helps} la ayuda habitual de un Pokémon ayudante. Con suerte, ese Pokémon también recibe un bonus de activación de la habilidad principal (${rolls} ${rolls === 1 ? "tirada" : "tiradas"} con su probabilidad de skill).`
+      : `Instantly gets you ×${helps} the usual help from a helper Pokémon. If you're lucky, that Pokémon also gets a main skill activation bonus (${rolls} ${rolls === 1 ? "roll" : "rolls"} at its skill chance).`;
   }
   if (mainSkill?.startsWith("Energizing Cheer S (Heal Pulse)")) {
     const i = Math.min(Math.max(level, 1), ENERGIZING_CHEER_HEAL_PULSE_AMOUNTS.length) - 1;

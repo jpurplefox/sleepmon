@@ -175,6 +175,8 @@ def _full_production_out(result: ProductionResult) -> ProductionOut:
         skill_candy=result.skill_candy,
         skill_berry_juice=result.skill_berry_juice,
         skill_energy_drain=result.skill_energy_drain,
+        skill_activation_rolls=result.skill_activation_rolls,
+        teammate_skill_activations=result.teammate_skill_activations,
         main_ingredient_at_60=result.main_ingredient_at_60,
         teammate_berries=(
             None

@@ -39,9 +39,13 @@ Modela, por ahora, tres main skills:
   non-Dark teammate, reported like Energy for Everyone's.
 - **Energy for Everyone S (Lunar Blessing)**: smaller team energy, plus Berry-Burst-like
   berries that grow with the species sharing Cresselia's berry.
-- **Extra Helpful S**, **Helper Boost** and **Heal Pulse**: helps granted to one, every,
-  or two team members (see ``help_grant``); the team pass turns them into production.
+- **Extra Helpful S**, **Skillful Help S**, **Helper Boost** and **Heal Pulse**: helps
+  granted to one, every, or two team members (see ``help_grant``); the team pass turns
+  them into production.
 - **Charge Energy S (Moonlight)**: also shares energy with a teammate half the time.
+- **Skillful Help S** (Hisuian Growlithe line): ×N helps from one random member, plus
+  a few skill-only rolls that may give that member a main skill activation bonus (see
+  ``activation_bonus_rolls``).
 - **Present** and **Berry Juice**: items on top of the main effect (candy, Berry Juice).
 - **Berry Burst** (+ Disguise, Draco Meteor): own berries plus berries of each
   teammate per trigger; see ``domain/berry_burst.py`` for the team half.
@@ -628,6 +632,34 @@ assert all(len(row) == len(HELPER_BOOST_HELPS) for row in HELPER_BOOST_SAME_BERR
 assert len(HEAL_PULSE_HELPS) == len(HEAL_PULSE_LATIOS_HELPS)
 
 
+# Skillful Help S (Hisuian Growlithe / Arcanine): ×N the usual help from one random
+# member, and that member rolls its own skill chance this many times ("skill-only helps"):
+# any hit gives it a main skill activation bonus (one extra trigger). Levels 1..7.
+_SKILLFUL_HELP_PREFIX = "Skillful Help S"
+SKILLFUL_HELP_S_HELPS: tuple[int, ...] = (3, 3, 4, 4, 5, 6, 7)
+SKILLFUL_HELP_S_SKILL_ROLLS: tuple[int, ...] = (1, 2, 2, 3, 4, 5, 6)
+
+assert len(SKILLFUL_HELP_S_HELPS) == MAX_SKILL_LEVEL
+assert len(SKILLFUL_HELP_S_SKILL_ROLLS) == MAX_SKILL_LEVEL
+
+
+def activation_bonus_rolls(main_skill: str, skill_level: int) -> int | None:
+    """Skill-only rolls a trigger gives its random target (Skillful Help S); None for
+    skills without an activation bonus."""
+    if not main_skill.startswith(_SKILLFUL_HELP_PREFIX):
+        return None
+    level = min(max(skill_level, 1), MAX_SKILL_LEVEL)
+    return SKILLFUL_HELP_S_SKILL_ROLLS[level - 1]
+
+
+def activation_bonus_chance(rolls: int, skill_rate: float) -> float:
+    """Chance that ``rolls`` skill-only rolls at ``skill_rate`` (per help, 0..1) give the
+    target its activation bonus: at least one hit. A member holds at most one bonus, so
+    extra hits are wasted."""
+    rate = min(max(skill_rate, 0.0), 1.0)
+    return 1 - (1 - rate) ** max(rolls, 0)
+
+
 @dataclass(frozen=True, slots=True)
 class HelpGrantPerTrigger:
     helps: int  # helps each target gets per trigger
@@ -640,6 +672,9 @@ def help_grant(
     """Helps a trigger grants team members; None for skills that grant none."""
     if main_skill.startswith(_EXTRA_HELPFUL_PREFIX):
         return HelpGrantPerTrigger(extra_helpful_amount(skill_level), 1)
+    if main_skill.startswith(_SKILLFUL_HELP_PREFIX):
+        level = min(max(skill_level, 1), MAX_SKILL_LEVEL)
+        return HelpGrantPerTrigger(SKILLFUL_HELP_S_HELPS[level - 1], 1)
     if main_skill.startswith("Helper Boost"):
         level = min(max(skill_level, 1), len(HELPER_BOOST_HELPS))
         species = min(max(team.same_berry_species, 1), len(HELPER_BOOST_SAME_BERRY_BONUS))

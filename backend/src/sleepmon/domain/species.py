@@ -443,10 +443,22 @@ SEED_SPECIES: tuple[Species, ...] = (
         4300, 13.8, 5, ((1,), (2, 3), (4, 5, 5)), 8, 0, 1,
     ),
     Species(
+        "Growlithe (Hisui)", 58, Specialty.SKILLS, Berry.SITRUS, SleepType.SNOOZING,
+        "Skillful Help S",
+        (I.FIERY_HERB, I.TASTY_MUSHROOM, I.WARMING_GINGER),
+        4400, 14.1, 4.9, ((1,), (2, 2), (4, 3, 4)), 9, 0, 1,
+    ),
+    Species(
         "Arcanine", 59, Specialty.SKILLS, Berry.LEPPA, SleepType.SNOOZING,
         "Extra Helpful S",
         (I.FIERY_HERB, I.BEAN_SAUSAGE, I.MOOMOO_MILK),
         2500, 13.6, 4.9, ((1,), (2, 3), (4, 5, 5)), 16, 1, 1,
+    ),
+    Species(
+        "Arcanine (Hisui)", 59, Specialty.SKILLS, Berry.SITRUS, SleepType.SNOOZING,
+        "Skillful Help S",
+        (I.FIERY_HERB, I.TASTY_MUSHROOM, I.WARMING_GINGER),
+        2600, 13.9, 5.1, ((1,), (2, 2), (4, 3, 4)), 17, 1, 1,
     ),
     Species(
         "Bellsprout", 69, Specialty.INGREDIENTS, Berry.DURIN, SleepType.DOZING,
@@ -1771,6 +1783,7 @@ PRE_EVOLUTIONS: Mapping[str, str] = {
     "Golduck": "Psyduck",
     "Primeape": "Mankey",
     "Arcanine": "Growlithe",
+    "Arcanine (Hisui)": "Growlithe (Hisui)",
     "Weepinbell": "Bellsprout",
     "Victreebel": "Weepinbell",
     "Graveler": "Geodude",

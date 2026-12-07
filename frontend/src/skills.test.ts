@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  activationBonusChance,
   burstsBerries,
   chargeEnergyAmount,
   contributesBerryRole,
@@ -9,6 +10,7 @@ import {
   energizingCheerAmount,
   energyForEveryoneAmount,
   extraHelpfulAmount,
+  isSkillfulHelp,
   ingredientDrawAmount,
   ingredientMagnetAmount,
   magnetsDreamShards,
@@ -16,6 +18,8 @@ import {
   skillDescription,
   tastyChanceAmount,
   unmodeledSkillKey,
+  SKILLFUL_HELP_S_HELPS,
+  SKILLFUL_HELP_S_SKILL_ROLLS,
 } from "./skills";
 
 describe("main-skill predicates", () => {
@@ -259,9 +263,36 @@ describe("unmodeledSkillKey", () => {
   });
 
   it("leaves modeled skills alone", () => {
+    expect(unmodeledSkillKey("Skillful Help S")).toBeNull();
     expect(unmodeledSkillKey("Charge Strength S (Stockpile)")).toBeNull();
     expect(unmodeledSkillKey("Energizing Cheer S")).toBeNull();
     expect(unmodeledSkillKey("Charge Strength M (Bad Dreams)")).toBeNull();
     expect(unmodeledSkillKey(undefined)).toBeNull();
+  });
+});
+
+describe("Skillful Help S", () => {
+  it("has the master data's helps and skill-only rolls, capped at 7", () => {
+    expect(SKILLFUL_HELP_S_HELPS).toEqual([3, 3, 4, 4, 5, 6, 7]);
+    expect(SKILLFUL_HELP_S_SKILL_ROLLS).toEqual([1, 2, 2, 3, 4, 5, 6]);
+    expect(isSkillfulHelp("Skillful Help S")).toBe(true);
+    expect(isSkillfulHelp("Extra Helpful S")).toBe(false);
+    expect(maxSkillLevel("Skillful Help S")).toBe(7);
+  });
+
+  it("describes the helps and the activation bonus by level", () => {
+    expect(skillDescription("Skillful Help S", 1, "en")).toBe(
+      "Instantly gets you ×3 the usual help from a helper Pokémon. If you're lucky, that Pokémon also gets a main skill activation bonus (1 roll at its skill chance).",
+    );
+    expect(skillDescription("Skillful Help S", 7, "es")).toBe(
+      "Consigue al instante ×7 la ayuda habitual de un Pokémon ayudante. Con suerte, ese Pokémon también recibe un bonus de activación de la habilidad principal (6 tiradas con su probabilidad de skill).",
+    );
+  });
+
+  it("gives the bonus on at least one hit", () => {
+    expect(activationBonusChance(1, 0.05)).toBeCloseTo(0.05);
+    expect(activationBonusChance(3, 0.05)).toBeCloseTo(1 - 0.95 ** 3);
+    expect(activationBonusChance(0, 0.5)).toBe(0);
+    expect(activationBonusChance(2, 1.5)).toBe(1);
   });
 });

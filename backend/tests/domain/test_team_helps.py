@@ -2,8 +2,9 @@ import pytest
 
 from sleepmon.domain.berry_burst import BurstMember
 from sleepmon.domain.production import SlotProduction, daily_production
+from sleepmon.domain.skills import activation_bonus_chance
 from sleepmon.domain.species import SEED_SPECIES
-from sleepmon.domain.team_helps import extra_help_yields
+from sleepmon.domain.team_helps import activation_bonus_triggers, extra_help_yields
 from sleepmon.domain.value_objects import Berry, Ingredient
 
 _BY_NAME = {s.name: s for s in SEED_SPECIES}
@@ -118,3 +119,54 @@ def test_heal_pulse_alone_targets_only_itself() -> None:
     latias = _member("l", "Latias", slot=0)
     result = extra_help_yields([latias])["l"]
     assert result.own_berries == pytest.approx(_helps(latias) * latias.daily.help_yield.berries)
+
+
+# --- Skillful Help S: main skill activation bonuses ------------------------------
+
+
+def _bonus_triggers(member: BurstMember) -> float:
+    bonus = member.daily.activation_bonus
+    assert bonus is not None
+    return bonus.triggers
+
+
+def test_only_skillful_help_gives_activation_bonuses() -> None:
+    members = [_member("a", "Arcanine", slot=0), _member("p", "Pikachu", slot=1)]
+    assert activation_bonus_triggers(members) == {}
+
+
+def test_skillful_help_also_grants_helps_like_extra_helpful() -> None:
+    arcanine = _member("h", "Arcanine (Hisui)", slot=0)
+    pikachu = _member("p", "Pikachu", slot=1)
+    result = extra_help_yields([arcanine, pikachu])["h"]
+    share = _helps(arcanine) / 2
+    assert result.own_berries == pytest.approx(share * arcanine.daily.help_yield.berries)
+    assert result.teammate_berries[0].berry is Berry.GREPA
+
+
+def test_activation_bonuses_use_each_members_own_skill_chance() -> None:
+    arcanine = _member("h", "Arcanine (Hisui)", slot=0)
+    pikachu = _member("p", "Pikachu", slot=1)
+    result = activation_bonus_triggers([arcanine, pikachu])["h"]
+    share = _bonus_triggers(arcanine) / 2
+    rolls = 1  # skill level 1
+    expected = share * activation_bonus_chance(
+        rolls, arcanine.daily.skill_rate_per_help
+    ) + share * activation_bonus_chance(rolls, pikachu.daily.skill_rate_per_help)
+    assert result == pytest.approx(expected)
+    assert result > 0
+
+
+def test_activation_bonus_split_slot_shares_by_weight() -> None:
+    arcanine = _member("h", "Arcanine (Hisui)", slot=0)
+    partner = _member("x", "Pikachu", slot=0, weight=0.5)  # never on the team with it
+    a = _member("p", "Pikachu", slot=1, weight=0.6)
+    b = _member("s", "Sceptile", slot=1, weight=0.4)
+    result = activation_bonus_triggers([arcanine, partner, a, b])["h"]
+    share = _bonus_triggers(arcanine) / 2
+    expected = share * (
+        activation_bonus_chance(1, arcanine.daily.skill_rate_per_help)
+        + 0.6 * activation_bonus_chance(1, a.daily.skill_rate_per_help)
+        + 0.4 * activation_bonus_chance(1, b.daily.skill_rate_per_help)
+    )
+    assert result == pytest.approx(expected)
