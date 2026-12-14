@@ -11,17 +11,18 @@ export interface PresetEvent {
   effects: Omit<EventEffect, "id">[];
 }
 
-// Scheduled: Super Skill Week Part 4 (Dec 7 – Dec 14). Skills specialists' main skills are 1.5×
-// as likely to trigger and trigger 3 levels higher. Not modeled: the Mini Candy Boost. New Moon
-// Day #20 (Dec 8 – 11) doesn't touch production. Replace it with the next production-affecting
-// event once this one ends.
+// Scheduled: Holiday 2026 (Dec 21 – Dec 28). Ice-type helpers bring 1 extra ingredient per
+// ingredient help, and their main skills are 1.25× as likely to trigger and trigger 3 levels
+// higher. Not modeled: Dream Shard bonuses, Rawst as a Snorlax favorite Berry, and the Candy
+// Boost. No event touches production between Super Skill Week Part 4's end (Dec 14) and this one.
 export const CURRENT_EVENT: PresetEvent | null = {
-  name: "Super Skill Week Part 4",
-  start: new Date(2026, 11, 7, 4, 0),
-  end: new Date(2026, 11, 14, 4, 0),
+  name: "Holiday 2026",
+  start: new Date(2026, 11, 21, 4, 0),
+  end: new Date(2026, 11, 28, 4, 0),
   effects: [
-    { kind: "skill_trigger", value: 1.5, scope: { kind: "specialty", specialty: "Skills" } },
-    { kind: "skill_level", value: 3, scope: { kind: "specialty", specialty: "Skills" } },
+    { kind: "extra_ingredients", value: 1, scope: { kind: "type", type: "Ice" } },
+    { kind: "skill_trigger", value: 1.25, scope: { kind: "type", type: "Ice" } },
+    { kind: "skill_level", value: 3, scope: { kind: "type", type: "Ice" } },
   ],
 };
 
