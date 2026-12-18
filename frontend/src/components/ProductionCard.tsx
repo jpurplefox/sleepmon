@@ -494,7 +494,7 @@ export function ProductionCard({
               (species && (
                 <img
                   className="prod-card__sprite"
-                  src={spriteUrl(species.dex)}
+                  src={spriteUrl(species.dex, species.name)}
                   alt=""
                   // Off screen, a lazy image never loads, and the picture would miss it.
                   loading={snapshot ? "eager" : "lazy"}

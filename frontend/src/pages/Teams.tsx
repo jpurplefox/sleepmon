@@ -532,7 +532,7 @@ export function Teams() {
                 <span className="swipe-pager__sprites">
                   {slot.entries.map((e) => {
                     const dex = catalog.data.species.find((s) => s.name === e.config.species)?.dex;
-                    return dex ? <img key={e.id} src={spriteUrl(dex)} alt="" /> : null;
+                    return dex ? <img key={e.id} src={spriteUrl(dex, e.config.species)} alt="" /> : null;
                   })}
                 </span>
               ),

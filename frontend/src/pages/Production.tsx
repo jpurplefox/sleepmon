@@ -408,7 +408,7 @@ export function Production({ baseMemberId, onBaseConsumed }: ProductionProps = {
               return {
                 key: e.id,
                 label: t("pager.show", { name: e.config.species }),
-                icon: <span className="swipe-pager__sprites">{dex ? <img src={spriteUrl(dex)} alt="" /> : null}</span>,
+                icon: <span className="swipe-pager__sprites">{dex ? <img src={spriteUrl(dex, e.config.species)} alt="" /> : null}</span>,
               };
             }),
             ...(atMax ? [] : [{ key: "add", label: t("pager.add"), icon: <span aria-hidden="true">+</span> }]),

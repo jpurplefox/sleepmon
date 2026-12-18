@@ -242,7 +242,7 @@ export function BoxEntry({
   const identity = (
     <>
       {species && (
-        <img className="box-entry__sprite" src={spriteUrl(species.dex)} alt="" loading="lazy" />
+        <img className="box-entry__sprite" src={spriteUrl(species.dex, species.name)} alt="" loading="lazy" />
       )}
       <div className="box-entry__id-text">
         <div className="box-entry__title">

@@ -75,7 +75,7 @@ function ChoiceFilter<V extends string | null>({
 function Sprite({ catalog, species }: { catalog: Catalog; species: string }) {
   const dex = catalog.species.find((s) => s.name === species)?.dex;
   return dex ? (
-    <img className="team-slot-mini__sprite" src={spriteUrl(dex)} alt={species} />
+    <img className="team-slot-mini__sprite" src={spriteUrl(dex, species)} alt={species} />
   ) : (
     <span className="team-slot-mini__sprite team-slot-mini__sprite--unknown">
       ?

@@ -34,7 +34,7 @@ export function SuggestionRow({ member: m, dex, mainSkillName, natureMeta, tierB
         )}
       </div>
       <div className="sug-row__body">
-        <img className="sug-row__sprite" src={spriteUrl(dex)} alt="" loading="lazy" />
+        <img className="sug-row__sprite" src={spriteUrl(dex, m.species)} alt="" loading="lazy" />
         <div className="sug-row__build">
           <div className="sug-row__ings">
             <IngredientLineup level={m.level} ingredients={m.ingredients} />
