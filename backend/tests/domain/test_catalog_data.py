@@ -178,7 +178,7 @@ def test_species_names_are_unique() -> None:
 
 def test_catalog_covers_the_full_helper_roster() -> None:
     # Full game dataset (nitoyon cross-checked with nerolis-lab).
-    assert len(SEED_SPECIES) == 255
+    assert len(SEED_SPECIES) == 258
     assert {sp.specialty for sp in SEED_SPECIES} == set(Specialty)
     assert {sp.sleep_type for sp in SEED_SPECIES} == set(SleepType)
 
@@ -269,6 +269,63 @@ def test_hisuian_growlithe_line_has_its_real_data() -> None:
     assert arcanine.base_inventory == 17
     assert arcanine.evolution_stage == 1
     assert previous_stage_of("Arcanine (Hisui)") == "Growlithe (Hisui)"
+
+
+def test_snom_line_has_its_real_data() -> None:
+    # Holiday 2026 arrivals (RaenonX master data, released Dec 21 2026).
+    snom = _by_name("Snom")
+    assert snom.dex == 872
+    assert snom.specialty is Specialty.SKILLS
+    assert snom.berry is Berry.RAWST
+    assert snom.type is Type.ICE
+    assert snom.sleep_type is SleepType.DOZING
+    assert snom.main_skill == "Energy for Everyone S"
+    assert snom.ingredients == (
+        Ingredient.ROUSING_COFFEE,
+        Ingredient.SNACKABLE_NUTS,
+        Ingredient.HONEY,
+    )
+    assert snom.help_frequency_seconds == 5800
+    assert snom.ingredient_percentage == 15.4
+    assert snom.skill_percentage == 4.6
+    assert snom.ingredient_amounts == ((1,), (2, 3), (4, 5, 5))
+    assert snom.base_inventory == 8
+    assert snom.line_evolutions == 1
+    frosmoth = _by_name("Frosmoth")
+    assert frosmoth.dex == 873
+    assert frosmoth.berry is Berry.RAWST
+    assert frosmoth.main_skill == "Energy for Everyone S"
+    assert frosmoth.help_frequency_seconds == 3100
+    assert frosmoth.ingredient_percentage == 17.6
+    assert frosmoth.skill_percentage == 5.1
+    assert frosmoth.ingredient_amounts == ((1,), (2, 3), (4, 5, 5))
+    assert frosmoth.base_inventory == 16
+    assert frosmoth.evolution_stage == 1
+    assert previous_stage_of("Frosmoth") == "Snom"
+
+
+def test_holiday_riolu_has_its_real_data() -> None:
+    # Holiday 2026 event form (RaenonX master data, released Dec 21 2026).
+    riolu = _by_name("Riolu (Holiday)")
+    assert riolu.dex == 447
+    assert riolu.specialty is Specialty.SKILLS
+    assert riolu.berry is Berry.CHERI
+    assert riolu.type is Type.FIGHTING
+    assert riolu.sleep_type is SleepType.SLUMBERING
+    assert riolu.main_skill == "Skillful Help S"
+    assert riolu.ingredients == (
+        Ingredient.SNACKABLE_NUTS,
+        Ingredient.SOFT_POTATO,
+        Ingredient.FANCY_EGG,
+    )
+    assert riolu.help_frequency_seconds == 2900
+    assert riolu.ingredient_percentage == 25.8
+    assert riolu.skill_percentage == 4.5
+    assert riolu.ingredient_amounts == ((1,), (2, 2), (4, 3, 4))
+    assert riolu.base_inventory == 18
+    assert riolu.evolution_stage == 0
+    assert riolu.line_evolutions == 0
+    assert previous_stage_of("Riolu (Holiday)") is None
 
 
 def test_known_species_have_the_correct_real_data() -> None:
