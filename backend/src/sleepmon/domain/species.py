@@ -1301,6 +1301,12 @@ SEED_SPECIES: tuple[Species, ...] = (
         4200, 12.6, 3.8, ((1,), (2, 2), (4, 4, 4)), 9, 0, 1,
     ),
     Species(
+        "Riolu (Holiday)", 447, Specialty.SKILLS, Berry.CHERI, SleepType.SLUMBERING,
+        "Skillful Help S",
+        (I.SNACKABLE_NUTS, I.SOFT_POTATO, I.FANCY_EGG),
+        2900, 25.8, 4.5, ((1,), (2, 2), (4, 3, 4)), 18,
+    ),
+    Species(
         "Lucario", 448, Specialty.SKILLS, Berry.CHERI, SleepType.SLUMBERING,
         "Dream Shard Magnet S (Aura Sphere)",
         (I.PURE_OIL, I.SOFT_POTATO, I.FANCY_EGG),
@@ -1601,6 +1607,18 @@ SEED_SPECIES: tuple[Species, ...] = (
         3100, 23.9, 6.4, ((1,), (2, 2), (4, 4, 2)), 18, 1, 1,
     ),
     Species(
+        "Snom", 872, Specialty.SKILLS, Berry.RAWST, SleepType.DOZING,
+        "Energy for Everyone S",
+        (I.ROUSING_COFFEE, I.SNACKABLE_NUTS, I.HONEY),
+        5800, 15.4, 4.6, ((1,), (2, 3), (4, 5, 5)), 8, 0, 1,
+    ),
+    Species(
+        "Frosmoth", 873, Specialty.SKILLS, Berry.RAWST, SleepType.DOZING,
+        "Energy for Everyone S",
+        (I.ROUSING_COFFEE, I.SNACKABLE_NUTS, I.HONEY),
+        3100, 17.6, 5.1, ((1,), (2, 3), (4, 5, 5)), 16, 1, 1,
+    ),
+    Species(
         "Sprigatito", 906, Specialty.INGREDIENTS, Berry.DURIN, SleepType.DOZING,
         "Cooking Power-Up S",
         (I.SOFT_POTATO, I.MOOMOO_MILK, I.WARMING_GINGER),
@@ -1888,6 +1906,7 @@ PRE_EVOLUTIONS: Mapping[str, str] = {
     "Bewear": "Stufful",
     "Toxtricity (Amped)": "Toxel",
     "Toxtricity (Low Key)": "Toxel",
+    "Frosmoth": "Snom",
     "Floragato": "Sprigatito",
     "Meowscarada": "Floragato",
     "Crocalor": "Fuecoco",
