@@ -203,6 +203,17 @@ class SleepSessionOut(msgspec.Struct):
     skill_chances: list[float]
 
 
+class CoverageOddsOut(msgspec.Struct):
+    day: float
+    week: float
+    week_one_miss: float
+
+
+class MealCoverageOut(msgspec.Struct):
+    one_proc: CoverageOddsOut
+    two_procs: CoverageOddsOut | None
+
+
 class ComparisonRaiseOut(msgspec.Struct):
     from_level: int
     to_level: int
@@ -247,6 +258,7 @@ class ProductionOut(msgspec.Struct):
     skill_activation_rolls: float | None = None  # Skillful Help S: skill-only rolls/day
     teammate_skill_activations: float | None = None  # its activation bonuses/day (team)
     main_ingredient_at_60: str | None = None
+    meal_coverage: MealCoverageOut | None = None
     teammate_berries: list[BerryYieldOut] | None = None
     teammate_ingredients: list[SlotProductionOut] | None = None
     comparison_raise: ComparisonRaiseOut | None = None
