@@ -81,7 +81,7 @@ export function SpeciesSelect({ species, value, onChange, ariaLabel }: Props) {
       >
         {selected ? (
           <>
-            <img className="sprite" src={spriteUrl(selected.dex)} alt="" loading="lazy" />
+            <img className="sprite" src={spriteUrl(selected.dex, selected.name)} alt="" loading="lazy" />
             <span className="species-trigger__name">{selected.name}</span>
           </>
         ) : (
@@ -126,7 +126,7 @@ export function SpeciesSelect({ species, value, onChange, ariaLabel }: Props) {
                   onClick={() => pick(s.name)}
                   onMouseEnter={() => setActiveIndex(i)}
                 >
-                  <img className="sprite" src={spriteUrl(s.dex)} alt="" loading="lazy" />
+                  <img className="sprite" src={spriteUrl(s.dex, s.name)} alt="" loading="lazy" />
                   <span className="species-option__name">{s.name}</span>
                 </button>
               </li>

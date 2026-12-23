@@ -308,7 +308,7 @@ export function TeamSlotCard({
             onClick={() => setActiveTab(i)}
           >
             {dex !== undefined && (
-              <img className="prod-card__sprite" src={spriteUrl(dex)} alt="" loading="lazy" />
+              <img className="prod-card__sprite" src={spriteUrl(dex, e.config.species)} alt="" loading="lazy" />
             )}
           </button>
         );

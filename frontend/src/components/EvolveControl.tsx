@@ -84,7 +84,7 @@ export function EvolveControl({ species, catalog, onEvolve, onBack }: Props) {
 
   const sprite = (name: string) => {
     const dex = catalog.find((s) => s.name === name)?.dex;
-    return dex ? <img key={name} className="sprite" src={spriteUrl(dex)} alt="" /> : null;
+    return dex ? <img key={name} className="sprite" src={spriteUrl(dex, name)} alt="" /> : null;
   };
   const placeholder = <span className="evolve__placeholder" />;
 

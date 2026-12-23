@@ -176,7 +176,7 @@ export function BoxPicker({
                   <div className="prod-box-item__topline">
                     <img
                       className="sprite"
-                      src={spriteUrl(dexBySpecies.get(m.species) ?? 0)}
+                      src={spriteUrl(dexBySpecies.get(m.species) ?? 0, m.species)}
                       alt=""
                       loading="lazy"
                     />
