@@ -11,18 +11,17 @@ export interface PresetEvent {
   effects: Omit<EventEffect, "id">[];
 }
 
-// Scheduled: Holiday 2026 (Dec 21 – Dec 28). Ice-type helpers bring 1 extra ingredient per
-// ingredient help, and their main skills are 1.25× as likely to trigger and trigger 3 levels
-// higher. Not modeled: Dream Shard bonuses, Rawst as a Snorlax favorite Berry, and the Candy
-// Boost. No event touches production between Super Skill Week Part 4's end (Dec 14) and this one.
+// Running: New Year 2027, week 1 (Dec 28 – Jan 4). Every helper's main skill is 1.25× as likely
+// to trigger and triggers 1 level higher. Not modeled: the Candy, Drowsy Power and Sleep EXP
+// bonuses. Week 2 (Jan 4 – Jan 11, 4:00 a.m.) swaps these for final dish strength ×1.25:
+// replace this preset with it on Jan 4.
 export const CURRENT_EVENT: PresetEvent | null = {
-  name: "Holiday 2026",
-  start: new Date(2026, 11, 21, 4, 0),
-  end: new Date(2026, 11, 28, 4, 0),
+  name: "New Year 2027 (Week 1)",
+  start: new Date(2026, 11, 28, 4, 0),
+  end: new Date(2027, 0, 4, 4, 0),
   effects: [
-    { kind: "extra_ingredients", value: 1, scope: { kind: "type", type: "Ice" } },
-    { kind: "skill_trigger", value: 1.25, scope: { kind: "type", type: "Ice" } },
-    { kind: "skill_level", value: 3, scope: { kind: "type", type: "Ice" } },
+    { kind: "skill_trigger", value: 1.25, scope: { kind: "team" } },
+    { kind: "skill_level", value: 1, scope: { kind: "team" } },
   ],
 };
 
